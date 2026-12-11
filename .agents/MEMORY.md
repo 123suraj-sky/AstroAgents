@@ -80,9 +80,11 @@ this file as a duplicate task log.
 - Do not confuse future platform ideas with MVP acceptance requirements.
 - Keep unresolved choices explicitly marked as open; do not turn suggestions
   into confirmed decisions without evidence or user direction.
-- Git handoff: work on a `codex/` feature branch, stage specific files, and
-  commit when a milestone is complete or a cohesive significant change is ready.
-  Never commit directly to `main`/`master`.
+- Git handoff: work on a project-task/milestone-named feature branch (for
+  example, `feature/kepler-mvp-foundation`), never a branch named for an AI
+  agent, assistant, or tool brand. Stage specific files and commit when a
+  milestone is complete or a cohesive significant change is ready. Never commit
+  directly to `main`/`master`.
 - Data access implementation: `scripts/download_data.py` retrieves public MAST
   Kepler long-cadence `_llc.fits` products for one KIC and writes a SHA-256
   manifest; `scripts/prepare_dataset.py` filters finite TIME/PDCSAP flux with
