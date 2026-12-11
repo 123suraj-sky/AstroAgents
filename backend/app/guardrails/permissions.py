@@ -15,7 +15,7 @@ TOOL_SCOPES: dict[AgentRole, frozenset[ToolName]] = {
         }
     ),
     "signal_analyst": frozenset(),
-    "literature_agent": frozenset({"lookup_method_reference"}),
+    "literature_agent": frozenset({"search_literature", "verify_citations"}),
     "hypothesis_agent": frozenset(),
     "critic": frozenset(),
 }

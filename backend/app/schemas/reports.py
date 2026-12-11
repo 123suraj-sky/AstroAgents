@@ -1,6 +1,7 @@
 """Structured research report and references to its numerical artifacts."""
 
 from datetime import date as Date
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -49,6 +50,9 @@ class Observation(BaseModel):
     unit: str
     uncertainty: float | None = None
     method_reference: str
+    value_reference: str | None = None
+    uncertainty_reference: str | None = None
+    value_operation: Literal["identity", "count"] = "identity"
 
 
 class Interpretation(BaseModel):
@@ -65,13 +69,29 @@ class Reference(BaseModel):
     source_identifier: str
     authors: list[str] = Field(default_factory=list)
     date: Date | None = None
+    publication_year: int | None = None
+    doi: str | None = None
+    bibcode: str | None = None
+    url: str | None = None
+    provider: Literal["curated", "nasa_ads"] | None = None
+    authors_complete: bool | None = None
 
 
 class Evidence(BaseModel):
     evidence_id: str
     statement: str
     claim_links: list[str]
+    source_location: str | None = None
+    catalog_version: str | None = None
+    support_scope: Literal["methodology"] | None = None
     reference_id: str
+
+
+class CitationCheck(BaseModel):
+    reference_id: str
+    evidence_id: str | None = None
+    status: Literal["verified", "metadata_only", "rejected"]
+    reason: str
 
 
 class Hypothesis(BaseModel):
@@ -125,3 +145,4 @@ class InvestigationReport(BaseModel):
     conclusions: list[Conclusion] = Field(default_factory=list)
     uncertainties_and_limitations: list[Limitation]
     references: list[Reference]
+    citation_checks: list[CitationCheck] = Field(default_factory=list)

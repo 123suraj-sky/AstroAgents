@@ -14,19 +14,21 @@ from app.agents import (
     manager,
     signal_analyst,
 )
+from app.guardrails.evidence import verify_citations
 from app.guardrails.loop_control import allow_reanalysis
 from app.guardrails.permissions import require_tool_permission
 from app.guardrails.scientific_claims import validate_assessment
+from app.guardrails.tool_validation import validate_tool_results
 from app.observability.tracing import workflow_span
+from app.rag.evidence import VerifiedLiterature
 from app.schemas.events import AgentRole, ToolName, WorkflowTrace
 from app.schemas.reports import (
     AdditionalAnalysis,
     Conclusion,
     Dataset,
-    Evidence,
     Hypothesis,
     Interpretation,
-    Reference,
+    Limitation,
 )
 from app.schemas.research import InvestigationStatus, Stage
 from app.schemas.tools import ToolResults
@@ -48,8 +50,7 @@ class WorkflowState(TypedDict, total=False):
     dataset: Dataset
     tools: ToolResults
     interpretation: Interpretation
-    evidence: list[Evidence]
-    references: list[Reference]
+    literature: VerifiedLiterature
     hypotheses: list[Hypothesis]
     critique: critic.Critique
     additional_analysis: list[AdditionalAnalysis]
@@ -112,6 +113,7 @@ def run_investigation(
             curve, dataset, tools = data_scientist.analyze(
                 root, state["plan"].target_id, run_tool
             )
+        validate_tool_results(dataset, tools)
         return {"curve": curve, "dataset": dataset, "tools": tools}
 
     def interpret(state: WorkflowState) -> WorkflowState:
@@ -127,22 +129,31 @@ def run_investigation(
     def literature(state: WorkflowState) -> WorkflowState:
         emit(
             "literature_agent",
-            "Selecting relevant methodology references",
+            "Retrieving and checking literature",
             "literature_agent",
             0,
         )
-        if not state["tools"].transit_search.candidate_supported:
-            return {"evidence": [], "references": []}
+        supported = state["tools"].transit_search.candidate_supported
         with workflow_span(status.investigation_id, "literature_agent", 0):
-            evidence, references = execute(
+            search = execute(
                 "literature_agent",
                 0,
-                "lookup_method_reference",
+                "search_literature",
                 "literature_agent",
                 "#/report/literature_evidence",
-                literature_agent.get_transit_method_evidence,
+                lambda: literature_agent.retrieve_literature(supported),
             )
-        return {"evidence": evidence, "references": references}
+            verified = execute(
+                "literature_agent",
+                0,
+                "verify_citations",
+                "literature_agent",
+                "#/report/citation_checks",
+                lambda: verify_citations(
+                    search, hypothesis_agent.supported_claim_ids(supported)
+                ),
+            )
+        return {"literature": verified}
 
     def hypothesize(state: WorkflowState) -> WorkflowState:
         iteration = len(state["used_methods"])
@@ -208,6 +219,7 @@ def run_investigation(
 
         with workflow_span(status.investigation_id, "data_scientist", len(used)):
             tools = data_scientist.reanalyze(state["curve"], state["tools"], run_tool)
+        validate_tool_results(state["dataset"], tools)
         diagnostic = tools.odd_even_depth
         outcome = (
             "completed"
@@ -241,8 +253,23 @@ def run_investigation(
             report_data = build_report(status, state["dataset"], tool_results)
             interpretation = state["interpretation"]
             report_data.signal_characterization = [interpretation]
-            report_data.literature_evidence = state["evidence"]
-            report_data.references.extend(state["references"])
+            literature = state["literature"]
+            report_data.literature_evidence = literature.evidence
+            report_data.references.extend(literature.references)
+            report_data.citation_checks = literature.checks
+            warnings = list(literature.warnings)
+            if not literature.evidence:
+                warnings.append(
+                    "No methodological evidence passed citation verification."
+                )
+            if any(check.status == "rejected" for check in literature.checks):
+                warnings.append(
+                    "Unverified citation candidates were excluded. See citation checks."
+                )
+            report_data.uncertainties_and_limitations.extend(
+                Limitation(affected_quantity="literature evidence", rationale=warning)
+                for warning in warnings
+            )
             report_data.candidate_hypotheses = state["hypotheses"]
             report_data.critic_findings = [state["critique"].finding]
             report_data.additional_analysis = state["additional_analysis"]

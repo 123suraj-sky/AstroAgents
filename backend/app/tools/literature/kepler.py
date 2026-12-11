@@ -1,20 +1,23 @@
-"""Curated methodological reference available to the scoped literature tool."""
+"""Scoped literature lookup used by the investigation workflow."""
 
-from app.schemas.reports import Evidence, Reference
+import os
+
+from app.integrations.nasa_ads import AdsUnavailable, search_ads
+from app.rag.evidence import LiteratureSearch, Topic
+from app.rag.retrieval import retrieve_curated
 
 
-def lookup_method_reference() -> tuple[Evidence, Reference]:
-    reference = Reference(
-        reference_id="kepler_dv_odd_even",
-        title="Description of the Kepler Data Validation one-page summary reports",
-        source_identifier="https://exoplanetarchive.ipac.caltech.edu/docs/DVSummaryPageCompanion.html",
-        authors=["NASA Exoplanet Archive"],
+def search_literature(candidate_supported: bool) -> LiteratureSearch:
+    topics: tuple[Topic, ...] = (
+        ("transits", "vetting") if candidate_supported else ("periodicity",)
     )
-    evidence = Evidence(
-        evidence_id="odd_even_method",
-        statement="Kepler Data Validation compares separately fitted depths of odd and even events "
-        "to help distinguish transit candidates from alternating eclipses.",
-        claim_links=["alternating_eclipses"],
-        reference_id=reference.reference_id,
-    )
-    return evidence, reference
+    candidates = retrieve_curated(topics)
+    token = os.getenv("ASTROAGENTS_NASA_ADS_TOKEN")
+    if not token:
+        return LiteratureSearch(candidates)
+    try:
+        return LiteratureSearch(
+            candidates, search_ads(token, transit_candidate=candidate_supported)
+        )
+    except AdsUnavailable as error:
+        return LiteratureSearch(candidates, warnings=(str(error),))

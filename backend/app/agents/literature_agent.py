@@ -1,9 +1,8 @@
-"""Select relevant curated evidence based on the observed signal class."""
+"""Select a literature search profile from the measured signal classification."""
 
-from app.schemas.reports import Evidence, Reference
-from app.tools.literature.kepler import lookup_method_reference
+from app.rag.evidence import LiteratureSearch
+from app.tools.literature.kepler import search_literature
 
 
-def get_transit_method_evidence() -> tuple[list[Evidence], list[Reference]]:
-    evidence, reference = lookup_method_reference()
-    return [evidence], [reference]
+def retrieve_literature(candidate_supported: bool) -> LiteratureSearch:
+    return search_literature(candidate_supported)

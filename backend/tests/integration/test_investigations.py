@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from uuid import uuid4
@@ -14,11 +15,13 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from app.agents import critic, data_scientist
+from app.agents import critic, data_scientist, literature_agent
 from app.config.settings import Settings
 from app.database.session import InvestigationStore
 from app.main import create_app
+from app.schemas.reports import Reference
 from app.schemas.research import InvestigationRequest
+from app.workflow import graph
 
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = "KIC-11904148"
@@ -30,7 +33,8 @@ API = "/api/investigations"
 
 
 @pytest.fixture
-def settings(tmp_path):
+def settings(tmp_path, monkeypatch):
+    monkeypatch.delenv("ASTROAGENTS_NASA_ADS_TOKEN", raising=False)
     url = os.getenv("ASTROAGENTS_TEST_DATABASE_URL")
     if not url:
         pytest.skip(
@@ -145,6 +149,8 @@ def test_live_flow_and_result_survives_restart(settings, prepared_target, monkey
                 "#/tools/transit_search",
                 "#/tools/anomalies",
                 "#/tools/signal_features",
+                "#/report/literature_evidence",
+                "#/report/citation_checks",
             ]
             assert all(
                 event["investigation_id"] == investigation_id
@@ -163,7 +169,15 @@ def test_live_flow_and_result_survives_restart(settings, prepared_target, monkey
                 report["dataset"]["curve_sha256"]
                 == tools["periodogram"]["method"]["source_sha256"]
             )
-            assert report["literature_evidence"] == []
+            evidence = report["literature_evidence"][0]
+            assert evidence["claim_links"] == ["observing_window"]
+            assert evidence["support_scope"] == "methodology"
+            assert evidence["source_location"]
+            assert report["citation_checks"][0]["status"] == "verified"
+            assert (
+                report["observed_signals"][0]["value_reference"]
+                == "#/tools/periodogram/best_period_days"
+            )
             assert (
                 report["observed_signals"][0]["value"]
                 == tools["periodogram"]["best_period_days"]
@@ -297,7 +311,15 @@ def test_injected_transit_critic_loop(
     )
     assert observation["value"] == diagnostic["even_minus_odd_depth"]
     assert observation["uncertainty"] == diagnostic["difference_error"]
-    assert report["literature_evidence"][0]["claim_links"] == ["alternating_eclipses"]
+    assert {item["reference_id"] for item in report["literature_evidence"]} == {
+        "kepler_dv_odd_even",
+        "bls_kovacs",
+        "kepler_dv_twicken",
+    }
+    assert {check["status"] for check in report["citation_checks"]} == {"verified"}
+    assert all(
+        item["support_scope"] == "methodology" for item in report["literature_evidence"]
+    )
     assert len(report["candidate_hypotheses"]) == 2
     assert report["additional_analysis"][0]["status"] == "completed"
     assert (
@@ -312,3 +334,88 @@ def test_injected_transit_critic_loop(
     else:
         assert len(report["additional_analysis"]) == 1
         assert report["critic_findings"][0]["disposition"] == "checked"
+
+
+def test_unverified_citation_is_flagged_without_publishing_its_claim(
+    settings,
+    prepared_target,
+    monkeypatch,
+):
+    retrieve = literature_agent.retrieve_literature
+
+    def with_forged_citation(supported):
+        search = retrieve(supported)
+        candidate = search.candidates[0]
+        forged = candidate.evidence.model_copy(
+            update={"statement": "The target has a confirmed planet."}
+        )
+        lead = Reference(
+            reference_id="ads:2024AJ....167...23A",
+            title="Example indexed lead",
+            source_identifier="2024AJ....167...23A",
+            bibcode="2024AJ....167...23A",
+            provider="nasa_ads",
+            publication_year=2024,
+        )
+        return replace(
+            search, candidates=(replace(candidate, evidence=forged),), leads=(lead,)
+        )
+
+    monkeypatch.setattr(literature_agent, "retrieve_literature", with_forged_citation)
+    with TestClient(create_app(settings)) as client:
+        run = client.post(API, json=REQUEST)
+        location = run.headers["Location"]
+        with client.websocket_connect(location + "/events") as socket:
+            events = _drain(socket)
+        assert events[-1]["status"] == "completed"
+        report = client.get(location + "/result").json()["report"]
+
+    assert report["literature_evidence"] == []
+    assert [check["status"] for check in report["citation_checks"]] == [
+        "rejected",
+        "metadata_only",
+    ]
+    assert report["citation_checks"][0]["reference_id"] == "lomb_scargle_vanderplas"
+    assert any(
+        "excluded" in item["rationale"]
+        for item in report["uncertainties_and_limitations"]
+    )
+    assert any(ref["provider"] == "nasa_ads" for ref in report["references"])
+    assert "confirmed planet" not in str(report)
+
+
+@pytest.mark.parametrize("corruption", ["number", "interpretation"])
+def test_unsupported_scientific_report_is_blocked(
+    settings, prepared_target, monkeypatch, corruption
+):
+    build = graph.build_report
+
+    def corrupt_report(status, dataset, tools):
+        report = build(status, dataset, tools)
+        report.observed_signals[0].value *= 2
+        return report
+
+    interpret_signal = graph.signal_analyst.interpret_signal
+
+    def overstate_interpretation(supported):
+        interpretation = interpret_signal(supported)
+        return interpretation.model_copy(
+            update={"statement": "The observed dips confirm a planet."}
+        )
+
+    if corruption == "number":
+        monkeypatch.setattr(graph, "build_report", corrupt_report)
+    else:
+        monkeypatch.setattr(
+            graph.signal_analyst, "interpret_signal", overstate_interpretation
+        )
+    with TestClient(create_app(settings)) as client:
+        run = client.post(API, json=REQUEST)
+        location = run.headers["Location"]
+        with client.websocket_connect(location + "/events") as socket:
+            events = _drain(socket)
+        assert events[-1]["status"] == "failed"
+        result = client.get(location + "/result")
+        assert result.status_code == 409
+        assert result.json()["stage"] == "report"
+        assert "Scientific validation blocked" in result.json()["message"]

@@ -9,6 +9,7 @@ from psycopg import Connection
 
 from app.agents.data_scientist import TargetUnavailable
 from app.database.session import InvestigationStore
+from app.guardrails.scientific_claims import ScientificValidationError
 from app.schemas.events import WorkflowTrace
 from app.schemas.research import Failure, InvestigationStatus, Stage, Status
 from app.tools.data.light_curve import ScienceError
@@ -33,6 +34,22 @@ def _run_investigation(
         result = run_investigation(current, root, progress)
     except psycopg.Error:
         raise
+    except ScientificValidationError as error:
+        failure = Failure(
+            investigation_id=current.investigation_id,
+            stage=current.stage,
+            code="analysis_failed",
+            message=f"Scientific validation blocked the result. {error}",
+            retryable=False,
+        )
+        store.advance(
+            conn,
+            current,
+            Status.FAILED,
+            current.stage,
+            failure.message,
+            failure=failure,
+        )
     except (ScienceError, TargetUnavailable) as error:
         code = (
             "target_not_found" if isinstance(error, TargetUnavailable) else error.code

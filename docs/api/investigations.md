@@ -65,8 +65,8 @@ The LangGraph run moves through Research Manager, Data Scientist, Signal
 Analyst, Literature Agent, Hypothesis Agent, and Critic before producing the
 report. The agents use deterministic policies and run without model
 credentials. The Data Scientist alone reads raw curve values and runs
-scientific tools. The Literature Agent can look up a curated methodological
-reference, and the remaining roles work from scoped, structured summaries.
+scientific tools. The Literature Agent retrieves evidence and checks citations.
+The remaining roles work from scoped, structured summaries.
 
 A supported BLS candidate lets the Critic request one odd/even depth check at
 the fitted ephemeris. The Data Scientist compares weighted in-transit flux
@@ -81,9 +81,7 @@ Agent and tool events carry a `workflow` object with the role, iteration, and
 tool name where applicable. A successful tool event links to its result by
 JSON pointer within the completed result document. The report records
 observations, hypotheses, critique, and the outcome of any additional
-analysis. The literature scope is a curated Kepler Data Validation method
-reference, with broader evidence retrieval scheduled for Milestone 4.
-
+analysis.
 
 One worker per database runs the queue. After an interrupted process releases
 its PostgreSQL session lock, a worker requeues any interrupted investigation
@@ -91,10 +89,45 @@ and reruns it from its prepared inputs. Completed reports and events remain
 available across restarts. Keep prepared files available and stable while runs
 are queued or active.
 
+## Literature and scientific verification
+
+Both signal paths retrieve from a versioned four-source Kepler methods
+catalog. The Literature Agent selects search topics from the measured
+signal classification and ranks passages by topic overlap. Curated evidence
+contains a reviewed paraphrase, source location, catalog version and a
+methodological link to a report hypothesis. The catalog covers aliases,
+box-fitting transit searches, odd/even diagnostics, and Kepler vetting.
+
+Set `ASTROAGENTS_NASA_ADS_TOKEN` in the API process to add a live NASA ADS
+metadata search. It sends one fixed topic query per investigation, requests
+up to five records, and uses a socket timeout and response-size limit. It
+sends no target flux, target identifier or research question. Duplicate
+records are removed by DOI or bibcode. If ADS is unavailable, the report
+retains curated evidence and records the provider error as a limitation.
+The local corpus uses topic matching and requires no embedding service.
+
+The report's `citation_checks` marks reviewed catalog matches as `verified`,
+ADS citations with bibliographic metadata as `metadata_only`, and rejected
+candidates as `rejected`. A verified check covers the catalog identity,
+paraphrase, locator and appropriate methodological link. ADS leads appear
+in references and do not count as evidence supporting a target claim.
+Rejected candidates are excluded from literature evidence.
+
+Every numerical observation links to its value in the deterministic tool
+result through `value_reference` and, where present, its error through
+`uncertainty_reference`. The report guard checks the value, unit, operation
+and uncertainty against the saved artifact. The tool guard checks the
+input digest, coverage, numerical ranges, BLS decision and consistency of
+derived diagnostics. An inconsistency fails the investigation before the
+report is published. Target hypotheses and conclusions link to measured
+observations, with separate methodological links in literature evidence.
+
+
 ## Test
 
 From `backend/`, set `ASTROAGENTS_TEST_DATABASE_URL` to a disposable
 PostgreSQL database whose role can create schemas, then run `python -m pytest`.
 The PostgreSQL integration tests isolate each test in its own schema. They
 exercise HTTP submission, live WebSocket events, replay, completed result
-retrieval after restart, worker recovery, and typed errors.
+retrieval after restart, worker recovery, verified and rejected citations,
+and blocking of inconsistent numerical observations.

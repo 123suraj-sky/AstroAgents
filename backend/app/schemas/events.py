@@ -23,6 +23,8 @@ ToolName = Literal[
     "detect_anomalies",
     "extract_signal_features",
     "lookup_method_reference",
+    "search_literature",
+    "verify_citations",
     "compare_odd_even_depth",
 ]
 

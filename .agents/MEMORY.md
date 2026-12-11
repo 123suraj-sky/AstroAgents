@@ -126,3 +126,12 @@ this file as a duplicate task log.
   BLS candidate. The Hypothesis Agent and Critic revisit the result, and a
   duplicate request is blocked. The Literature Agent uses a curated Kepler
   method reference pending broader Milestone 4 evidence retrieval.
+- Milestone 4 retrieves reviewed methodological paraphrases from a versioned
+  four-source Kepler catalog using signal-based topic selection. Optional
+  ASTROAGENTS_NASA_ADS_TOKEN enables bounded metadata retrieval. ADS leads
+  remain bibliography only. Tests stub the authenticated ADS response.
+- Report citations carry verified, metadata-only, or rejected decisions.
+  Rejected literature is excluded and reported as a limitation. Measured
+  values and uncertainties point into the saved tool artifacts. Tool and
+  report guardrails block inconsistent provenance, values or interpretations
+  before publishing a result.

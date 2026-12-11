@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 2 is on master. Milestone 3 agent workflow acceptance checks passed.
-- **Branch:** feature/kepler-agent-workflow. Publish and merge under the milestone completion rule.
-- **Completed this turn:** Integrated the six-role LangGraph workflow, scoped science and literature tools, typed agent/tool progress, and a single critic-triggered odd/even depth diagnostic. Verified baseline, injected, duplicate-request, and recovery paths against PostgreSQL. All 18 backend tests passed.
-- **Next action:** Implement the Milestone 4 evidence retrieval, citation verification, and scientific guardrails.
+- **Phase:** Milestone 3 is on master. Milestone 4 evidence, guardrail, and report acceptance checks passed.
+- **Branch:** feature/kepler-evidence-guardrails. Publish and merge under the milestone completion rule.
+- **Completed this turn:** Integrated curated Kepler literature retrieval, optional NASA ADS metadata leads, citation verification, and scientific output checks into the persisted workflow and report. All 24 PostgreSQL-backed backend tests passed, including rejected citations and blocked numerical and interpretation failures.
+- **Next action:** Implement the Milestone 5 research workspace UI against the existing investigation and progress contracts.
 
 ## Work log
 
@@ -32,6 +32,7 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Verified Milestone 0 on master and completed Milestone 1 science tools. Recovered the injected transit at 3.41020 days, abstained on the baseline, and verified repeatable CLI output. | Publish and merge Milestone 1, then implement backend contracts and persistence. |
 | 2026-12-12 | Implemented and verified Milestone 2 with PostgreSQL, typed HTTP and WebSocket interfaces, one-target deterministic reports, and interruption recovery. | Publish and merge Milestone 2, then implement the agent workflow. |
 | 2026-12-12 | Completed the Milestone 3 LangGraph agent workflow. Tested the direct report path, critic-driven re-analysis, and budget enforcement across the persisted API. | Publish and merge Milestone 3, then implement the evidence and guardrail milestone. |
+| 2026-12-12 | Completed Milestone 4 with curated literature, typed citation decisions, source-linked observations, and fail-closed scientific verification. Verified the benchmark pair and rejection paths. | Publish and merge Milestone 4, then build the research workspace UI. |
 
 ## Update protocol
 

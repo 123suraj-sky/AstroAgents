@@ -4,6 +4,12 @@ from app.schemas.reports import Hypothesis
 from app.tools.analysis.kepler import ODD_EVEN_DIFFERENCE_SCREEN
 
 
+def supported_claim_ids(candidate_supported: bool) -> frozenset[str]:
+    if candidate_supported:
+        return frozenset({"transit_like", "alternating_eclipses"})
+    return frozenset({"stellar_variability", "observing_window"})
+
+
 def propose_hypotheses(
     candidate_supported: bool,
     odd_even_difference_snr: float | None,

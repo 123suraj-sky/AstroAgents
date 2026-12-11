@@ -50,6 +50,7 @@ def build_report(
             value=periodogram.best_period_days,
             unit="day",
             method_reference="#/tools/periodogram",
+            value_reference="#/tools/periodogram/best_period_days",
         ),
         Observation(
             observation_id="flagged_cadences",
@@ -57,6 +58,8 @@ def build_report(
             value=len(anomalies.anomalies),
             unit="count",
             method_reference="#/tools/anomalies",
+            value_reference="#/tools/anomalies/anomalies",
+            value_operation="count",
         ),
     ]
     if features.transit is not None:
@@ -77,6 +80,10 @@ def build_report(
                     unit=transit.method.units[key],
                     uncertainty=uncertainty,
                     method_reference="#/tools/signal_features",
+                    value_reference=f"#/tools/signal_features/transit/{key}",
+                    uncertainty_reference="#/tools/signal_features/transit/depth_error"
+                    if uncertainty is not None
+                    else None,
                 )
             )
     if diagnostic is not None and diagnostic.even_minus_odd_depth is not None:
@@ -88,6 +95,8 @@ def build_report(
                 uncertainty=diagnostic.difference_error,
                 unit=diagnostic.method.units["even_minus_odd_depth"],
                 method_reference="#/tools/odd_even_depth",
+                value_reference="#/tools/odd_even_depth/even_minus_odd_depth",
+                uncertainty_reference="#/tools/odd_even_depth/difference_error",
             )
         )
     return InvestigationReport(

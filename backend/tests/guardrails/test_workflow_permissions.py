@@ -9,7 +9,7 @@ from app.guardrails.permissions import require_tool_permission
 
 def test_only_data_scientist_can_execute_reanalysis():
     require_tool_permission("data_scientist", "compare_odd_even_depth")
-    require_tool_permission("literature_agent", "lookup_method_reference")
+    require_tool_permission("literature_agent", "search_literature")
     with pytest.raises(PermissionError):
         require_tool_permission("critic", "compare_odd_even_depth")
     with pytest.raises(PermissionError):
