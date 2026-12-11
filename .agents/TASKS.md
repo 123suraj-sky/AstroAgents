@@ -11,15 +11,14 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 0 case selection / Milestone 1 data-access implementation.
+- **Phase:** Milestone 0 benchmark and requirements complete. Milestone 1 data access and science tools are next.
 - **Branch:** `feature/kepler-mvp-foundation`.
-- **Recent commits:** `c085105` — planning/handoff docs and validation fixture; `6a14b91` — Kepler retrieval and preparation scripts; `27c4472` — project-focused branch naming policy.
-- **Git completion rule:** Push the feature branch and merge/push `master` only after the documented milestone acceptance criteria are complete. Current milestone is still open.
-- **Completed this turn:** Added the feature-branch commit rule to `AGENTS.md`; implemented one-KIC MAST long-cadence retrieval with a checksummed manifest and FITS cleaning/normalization to CSV with provenance metadata; declared NumPy, Astropy, and Astroquery dependencies; documented the data workflow.
+- **Recent commits:** `c085105` — planning/handoff docs and validation fixture; `6a14b91` — Kepler retrieval and preparation scripts; `27c4472` — project-focused branch naming policy; `ca3f9ee` — milestone push/merge policy.
+- **Git completion rule:** Push the feature branch and merge/push `master` after documented acceptance checks pass.
+- **Completed this turn:** Used the NASA archive legacy API to screen KIC 11904148, pinned the public DR25 quarter 9 FITS, and built the paired development cases with separate case inputs and evaluator labels. Documented the request, report, and failure shapes and the characterization tolerances.
 - **Portfolio assessment:** One light curve proves data access/parsing only; it is not a sufficient evaluation dataset or complete portfolio deliverable. No multi-terabyte archive is required. Focus next on a reproducible, evaluated end-to-end vertical slice with a small curated benchmark.
-- **In progress:** Identify eligible baseline targets and exercise the new retrieval/preparation path; keep benchmark truth outside agent-visible files.
-- **Blocked by:** Nothing.
-- **Next action:** Validate the scripts on the existing Kepler-10 fixture and use public KOI/TCE metadata to select one baseline candidate; then build the local injection manifest and evaluator-only truth format.
+- **Blocked by:** Nothing for Milestone 0. NASA TAP returned HTTP 503. Working legacy queries supplied the needed catalog evidence.
+- **Next action:** Implement typed deterministic periodogram, BLS, anomaly, and signal feature tools. Use the development pair as the first regression fixture and add independent evaluation targets before assessing generalization.
 
 ## Work log
 
@@ -29,9 +28,11 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Inspected schemas/data/evaluation and documented the benchmark contract and agent/evaluator boundary. Confirmed core areas are empty stubs with no checked-in cases. | Validate source retrieval and controlled benchmark candidates; exact IDs and thresholds remain open. |
 | 2026-12-11 | Retrieved and parsed one MAST Kepler-10 light curve; recorded its data URI, checksum, and parsing counts. Confirmed official DR25 injection archives exist but are too large for wholesale MVP download; documented local controlled injections as a candidate strategy. | Define a reproducible small injection recipe and eligibility/label isolation rules; then implement data preparation. |
 | 2026-12-11 | Assessed portfolio sufficiency: the downloaded fixture is a retrieval smoke sample, not meaningful benchmark coverage. A small curated dataset plus working science, workflow, evaluation, and demo is the right target. | Establish target eligibility and implement the focused end-to-end MVP; do not expand archive volume for its own sake. |
-| 2026-12-11 | Created `codex/kepler-mvp-foundation` and committed the planning/handoff/validation batch as `c085105`. Added the ongoing feature-branch commit rule and implemented first MAST download and FITS preparation scripts with dependency declarations and data workflow docs. | Validate the scripts on the sample; select eligible baselines and implement evaluator-isolated injection cases. |
+| 2026-12-11 | Created the project-named feature branch and committed the planning/handoff/validation batch as `c085105`. Added the ongoing feature-branch commit rule and implemented first MAST download and FITS preparation scripts with dependency declarations and data workflow docs. | Validate the scripts on the sample; select eligible baselines and implement evaluator-isolated injection cases. |
 | 2026-12-11 | Renamed the working branch to `feature/kepler-mvp-foundation` and clarified in `AGENTS.md` and shared memory that branch names must describe project work and must not contain AI/tool brand names. | Continue with script validation and benchmark baseline selection. |
 | 2026-12-11 | Added the requested milestone-completion flow: push the feature branch, merge into `master`, and push `master` after acceptance criteria are met, subject to remote protections. | Current milestone remains incomplete; continue data-path validation and benchmark selection before publishing/merging. |
+| 2026-12-11 | Retrieved and prepared all 15 public Kepler-10 long-cadence products; output contains 45,514 retained cadences across products. Canonicalized KIC display IDs. The NASA Exoplanet Archive TAP metadata query returned HTTP 503, so baseline eligibility is still unverified. | Retry KOI/TCE metadata via an official interface, select an eligible baseline, analyze its existing periodic signals, then implement isolated controlled cases. |
+| 2026-12-11 | Screened KIC 11904148 against official catalogs and built the quarter 9 development pair. The reference BLS recovered the injected period at 3.4102 days. Recorded data provenance, case isolation, tolerances, and the MVP report contract. | Build and validate the Milestone 1 science tools. |
 
 ## Update protocol
 

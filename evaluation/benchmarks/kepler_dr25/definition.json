@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "source": {
+    "target_id": "KIC-11904148",
+    "mission": "Kepler",
+    "release": "DR25",
+    "quarter": 9,
+    "cadence": "long",
+    "time_system": "BJD_TDB - 2454833",
+    "filename": "kplr011904148-2011177032512_llc.fits",
+    "product_uri": "mast:KEPLER/url/missions/kepler/lightcurves/0119/011904148/kplr011904148-2011177032512_llc.fits",
+    "sha256": "adac82bd1385100b04a21a0ff1ab585a513769c35e394d567a88d6319f154cb2"
+  },
+  "catalog_screen": {
+    "queried_on": "2026-12-11",
+    "endpoint": "https://exoplanetarchive.ipac.caltech.edu/cgi-bin/nstedAPI/nph-nstedAPI",
+    "where": "kepid in (11904148,11904151)",
+    "stellar_selection": "kepid,st_delivname,kepmag,dataspan,dutycycle",
+    "stellar_dr25_row": [11904148, "q1_q17_dr25_stellar", 15.375, 1458.931, 0.6972],
+    "event_selection": "kepid",
+    "event_query_rows": {
+      "q1_q17_dr25_tce": [11904151, 11904151],
+      "q1_q17_dr25_koi": [11904151, 11904151],
+      "q1_q17_dr25_sup_koi": [11904151, 11904151],
+      "cumulative": [11904151, 11904151]
+    }
+  },
+  "split": "development",
+  "cases": [
+    {"case_id": "KDR25-001", "signal": null},
+    {
+      "case_id": "KDR25-002",
+      "signal": {
+        "class": "transit_like",
+        "recipe": "multiplicative_box_v1",
+        "period_days": 3.41,
+        "epoch_bkjd": 809.2,
+        "duration_days": 0.16,
+        "fractional_depth": 0.0025
+      }
+    }
+  ],
+  "tolerances": {
+    "relative_period": 0.005,
+    "epoch_days": 0.04,
+    "duration_days": 0.05,
+    "fractional_depth": 0.0005
+  }
+}

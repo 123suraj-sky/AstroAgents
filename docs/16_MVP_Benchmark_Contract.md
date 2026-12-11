@@ -1,8 +1,8 @@
 # AstroAgents MVP Benchmark Contract
 
-This contract defines the initial benchmark shape for the one-target Kepler
-light-curve MVP. It makes the evaluation requirements concrete without
-pretending that exact target IDs or a final benchmark size have been validated.
+This contract defines the initial benchmark for the one-target Kepler
+light-curve MVP. The first development pair is defined below. Final benchmark
+size and performance thresholds remain open.
 The dataset strategy is described in
 [`Phase 0 - Project Specification/02_Dataset.md`](Phase%200%20-%20Project%20Specification/02_Dataset.md).
 
@@ -138,10 +138,67 @@ Before locking actual case IDs or size, the dataset preparation work must:
 5. Record availability, licensing/access constraints, storage footprint, and
    reproducibility of the case manifest.
 
-Until this gate is met, case counts, target IDs, exact benchmark composition,
-and numeric pass thresholds remain **open**. The initial benchmark should be
-small enough for repeatable local evaluation; expand only after the pipeline
-works end to end.
+Keep the initial benchmark small enough for repeatable local evaluation.
+Expand after the pipeline works end to end.
+
+## Development pair v1
+
+The baseline is quarter 9 of KIC 11904148. The NASA Exoplanet Archive legacy
+API returned the target in the Q1–Q17 DR25 stellar delivery. The DR25 TCE,
+DR25 KOI, DR25 supplemental KOI and cumulative KOI queries returned zero rows
+for this target and two rows each for the comparison target Kepler-10.
+Catalog coverage and detection limits apply. The negative label means that
+the benchmark builder left the case unmodified. See the recorded queries and
+FITS digest in the [evaluator definition](../evaluation/benchmarks/kepler_dr25/definition.json)
+and the [official catalog definitions](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html).
+
+The public MAST source FITS is 506,880 bytes and is included for offline
+reproduction. The time basis is BJD TDB minus 2454833 and the nominal cadence
+is about 29.4 minutes. Of 4,768 rows, preparation retained 4,309, removed
+159 nonfinite rows, and removed 300 flagged rows with finite time and flux.
+The generated pair and labels take about 582 kB. Credit the NASA Kepler
+mission and the Mikulski Archive for Space Telescopes. See the
+[MAST public data use policy](https://archive.stsci.edu/publishing/data-use).
+
+Build from the repository root with the backend science dependencies installed:
+
+```powershell
+python scripts/build_kepler_benchmark.py
+```
+
+The build checks the FITS digest, reuses the standard preparation code, and
+writes two directories under `evaluation/generated/kepler_dr25/`. Supply each
+run with read-only access to its own `inputs/<case_id>/` directory. It
+contains a neutral question and one normalized curve. Use the supplied curve
+as the sole flux source and disable external retrieval for this controlled
+measurement. Keep the sibling case, repository checkout, raw FITS, evaluator
+definition, and generated `evaluator/` directory outside the research
+runtime. Load the corresponding evaluator JSON by case ID after the run.
+The backend and frontend images have separate build contexts. Future
+benchmark integration must keep the same case-level access boundary.
+
+Both cases are assigned to development and share the same target and
+cadences by design. Group future splits by target, including all derived
+cases. This pair provides a development check for transit detection and
+characterization. Independent targets, real catalog cases with defensible
+labels, and validation and holdout coverage are follow-up benchmark work.
+
+Reference screening uses weighted Astropy Lomb–Scargle (1–20 days) and
+box least squares (BLS) over the same period range with 0.10, 0.16, and 0.24
+day durations. It also records local peaks within one inverse observing span
+of the injection frequency and its factor-of-two and factor-of-three aliases.
+The maximum baseline BLS depth SNR was 6.71; the injection neighborhood
+reached 4.99. The injected case modified 214 cadences and recovered the
+fundamental period to within 0.00021 days with BLS. These measurements are
+fixture checks. Detection thresholds for the MVP remain open.
+
+For v1 characterization, score the fundamental period within 0.5% relative
+error and report harmonic matches separately. Wrap epoch error to the nearest
+cycle at the reference period and use a 0.04-day absolute tolerance. Use
+0.05 days for duration and 0.0005 in fractional normalized flux for depth.
+Apply characterization tolerances to the positive case only. The negative
+case has null transit parameters. These tolerances are for a clear box signal
+sampled at the Kepler long cadence.
 
 ## MVP acceptance
 

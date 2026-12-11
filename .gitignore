@@ -3,3 +3,7 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+/data/processed/
+/data/raw/kepler/
+/data/raw/validation/download-cli/
+/evaluation/generated/

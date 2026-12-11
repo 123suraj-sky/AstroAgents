@@ -153,7 +153,7 @@ def prepare_files(input_files: list[Path], output_csv: Path, force: bool = False
     rows.sort(key=lambda row: float(row["time"]))
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
-        "target_id": None if not target_ids else f"KIC-{next(iter(target_ids)):09d}",
+        "target_id": None if not target_ids else f"KIC-{next(iter(target_ids))}",
         "preparation_version": 1,
         "method": "finite TIME and PDCSAP_FLUX; SAP_QUALITY == 0; per-product median normalization",
         "output_rows": len(rows),

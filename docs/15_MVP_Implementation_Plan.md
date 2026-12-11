@@ -31,6 +31,34 @@ and the distinction between observations, interpretations, and hypotheses.
 a schema, the case layout enforces the agent/evaluator boundary, and the minimum
 controlled positive/negative cases have known provenance and expected outputs.
 
+The baseline API and report contract below defines the shape for later typed
+models. The [MVP scope](Phase%200%20-%20Project%20Specification/14_MVP_Scope.md)
+defines the content and the shared-state specification defines the underlying
+evidence, hypothesis, and critique records.
+
+| Record or report section | Required fields |
+|---|---|
+| Investigation request | `target_id` (one KIC identifier), `research_question` (nonempty string) |
+| Report envelope | `investigation_id`, `schema_version`, `research_question`, `target_id` |
+| Dataset | Mission, release, data product references and digests, coverage, time basis, flux units, quality policy |
+| Methodology | Ordered method records with name, version, input references, parameters, and output references |
+| Observed signals | Measured quantities with value, unit, optional uncertainty, and method or artifact reference |
+| Signal characterization | Interpretations with observation references, confidence or abstention, and plausible confounders |
+| Literature evidence | Evidence records with claim links, source identifier, and citation reference |
+| Candidate hypotheses | Hypothesis ID, explanation, evidence for and against, and status |
+| Critic findings | Finding ID, linked hypothesis, issue, severity, and disposition |
+| Additional analysis | Requested method, reason, status, and optional result reference |
+| Conclusions | Findings linked to observations or evidence, with their confidence or abstention |
+| Uncertainties and limitations | Uncertainty or limitation, affected quantity or claim, and rationale |
+| References | Stable reference ID with title, authors/date when available, and DOI, URI, or product identifier |
+| Failure | Investigation ID when assigned, stage, error code, actionable message, and retryability |
+
+Keep empty collections for report sections without applicable entries.
+Classify observations, interpretations, and hypotheses in their respective
+sections. Initial failure codes are `invalid_request`, `target_not_found`,
+`data_unavailable`, `insufficient_data`, and `analysis_failed`. A valid
+investigation that finds no supported signal can still produce a report.
+
 ### 1. Data access and deterministic science tools
 
 - Retrieve a selected Kepler light curve and its metadata.

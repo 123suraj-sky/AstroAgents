@@ -12,9 +12,10 @@ MVP.
   manifests.
 - `processed/` — cleaned CSVs and JSON processing metadata. Raw FITS files stay
   unchanged.
-- `evaluation/` — benchmark data. Keep evaluator-only labels in a separate
-  directory from agent-visible inputs and never mount or expose labels to the
-  research workflow.
+- `../evaluation/benchmarks/` — source fixtures and evaluator definitions.
+  Run `python scripts/build_kepler_benchmark.py` to generate the first pair
+  under `../evaluation/generated/`. Supply agents with only one case's input
+  directory. See the [benchmark contract](../docs/16_MVP_Benchmark_Contract.md).
 
 ## Retrieve one target
 
@@ -28,6 +29,10 @@ This queries MAST for public long-cadence Kepler light curves, downloads the
 matching FITS products under `data/raw/kepler/mastDownload/`, and writes a JSON
 manifest containing product URIs, sizes, and checksums. The ID can also be
 written as `KIC-11904151`.
+
+The downloader retrieves all public long-cadence quarters for that one target.
+For Kepler-10, the current MAST query returned 15 products totaling about 5.9
+MB. This is a single-target sample; it does not download a mission-wide archive.
 
 ## Prepare a target's FITS products
 

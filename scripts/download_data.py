@@ -28,7 +28,7 @@ def normalize_kic_id(value: str) -> tuple[str, str]:
     if numeric_id <= 0:
         raise ValueError("KIC ID must be a positive integer")
 
-    return f"KIC-{numeric_id:09d}", f"kplr{numeric_id:09d}"
+    return f"KIC-{numeric_id}", f"kplr{numeric_id:09d}"
 
 
 def sha256_file(path: Path) -> str:

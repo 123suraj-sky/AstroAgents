@@ -33,9 +33,9 @@ this file as a duplicate task log.
 
 - Exact benchmark composition/size is intentionally not fixed yet; decide it
   while building and validating dataset preparation.
-- Select actual case IDs, source versions, label tolerances, and numeric MVP
-  performance thresholds after confirming retrieval/parsing and measuring a
-  deterministic baseline. See `docs/16_MVP_Benchmark_Contract.md`.
+- The initial development pair and its scoring tolerances are defined in
+  `docs/16_MVP_Benchmark_Contract.md`. Independent splits, real catalog cases,
+  and a calibrated numeric MVP performance threshold remain open.
 
 ## Verified repository state (2026-12-11)
 
@@ -44,9 +44,6 @@ this file as a duplicate task log.
 - The evaluation Python modules under `evaluation/` and model/schema modules
   under `backend/app/models/` and `backend/app/schemas/` are currently zero-byte
   stubs. Treat those areas as unimplemented until rechecked.
-- `scripts/prepare_dataset.py`, `scripts/download_data.py`, and
-  `data/README.md` are also zero-byte stubs; no prepared benchmark cases were
-  found under `data/` during inspection.
 - The dataset specification describes Kepler DR25, KOI/TCE metadata, and
   injected/simulated evaluation data, but exact case IDs and label provenance
   have not yet been materialized in the repository.
@@ -55,9 +52,8 @@ this file as a duplicate task log.
   One 77,760-byte DR25 light-curve FITS product was retrieved and parsed. See
   `data/raw/validation/README.md`; it is explicitly a retrieval fixture, not a
   benchmark case.
-- `backend/pyproject.toml` does not declare Astropy or Astroquery. They were
-  installed only into the ignored local `.venv` for this validation; no project
-  dependency declaration has been changed.
+- `backend/pyproject.toml` declares NumPy, Astropy, and Astroquery for Kepler
+  data preparation and benchmark generation.
 - NASA Exoplanet Archive documents DR25 INJ1/INJ2/INJ3 modified light curves,
   but their listed bulk sizes are 625/149/41 GB. The listed modified light
   curve products are not available for INV/SCR. A small local deterministic
@@ -92,5 +88,16 @@ this file as a duplicate task log.
   Kepler long-cadence `_llc.fits` products for one KIC and writes a SHA-256
   manifest; `scripts/prepare_dataset.py` filters finite TIME/PDCSAP flux with
   SAP_QUALITY == 0, normalizes per input product, and writes CSV plus metadata.
-  These scripts have been authored but not yet exercised; keep this distinction
-  clear until they are validated.
+  Both scripts have been exercised on one Kepler-10 quarter and all 15 public
+  long-cadence products (5,938,560 raw bytes; 45,514 retained rows across the
+  full set). These outputs validate retrieval/preparation only, not benchmark
+  eligibility or scientific detection. Metadata uses canonical `KIC-11904151`.
+- The NASA Exoplanet Archive legacy API returned DR25 stellar, KOI and TCE
+  responses while TAP returned HTTP 503. KIC 11904148 passed the catalog
+  screen. Use quarter 9 for the v1 pair and preserve its recorded FITS digest.
+- Build the pair offline with `scripts/build_kepler_benchmark.py`. Give the
+  workflow access to one neutral `inputs/<case_id>/` directory per run, and
+  keep the raw fixture, the second case, and evaluator truth outside the
+  runtime. Both cases belong to the same development split. Group by target
+  when adding splits. Use the pair for regression checks, and retain separate
+  independent cases for future performance measurements.
