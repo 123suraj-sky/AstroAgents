@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 3 is on master. Milestone 4 evidence, guardrail, and report acceptance checks passed.
-- **Branch:** feature/kepler-evidence-guardrails. Publish and merge under the milestone completion rule.
-- **Completed this turn:** Integrated curated Kepler literature retrieval, optional NASA ADS metadata leads, citation verification, and scientific output checks into the persisted workflow and report. All 24 PostgreSQL-backed backend tests passed, including rejected citations and blocked numerical and interpretation failures.
-- **Next action:** Implement the Milestone 5 research workspace UI against the existing investigation and progress contracts.
+- **Phase:** Milestone 5 acceptance checks passed.
+- **Branch:** feature/kepler-research-workspace.
+- **Completed this turn:** Added investigation submission, replayable live progress, saved reports, evidence, and three scientific plot views with CSV export. Verified the browser flow and all 24 PostgreSQL-backed tests.
+- **Next action:** Publish and merge Milestone 5, then begin Milestone 6 evaluation and observability.
 
 ## Work log
 
@@ -33,6 +33,8 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-12 | Implemented and verified Milestone 2 with PostgreSQL, typed HTTP and WebSocket interfaces, one-target deterministic reports, and interruption recovery. | Publish and merge Milestone 2, then implement the agent workflow. |
 | 2026-12-12 | Completed the Milestone 3 LangGraph agent workflow. Tested the direct report path, critic-driven re-analysis, and budget enforcement across the persisted API. | Publish and merge Milestone 3, then implement the evidence and guardrail milestone. |
 | 2026-12-12 | Completed Milestone 4 with curated literature, typed citation decisions, source-linked observations, and fail-closed scientific verification. Verified the benchmark pair and rejection paths. | Publish and merge Milestone 4, then build the research workspace UI. |
+
+| 2026-12-12 | Verified the research workspace with the injected and baseline cases, forced WebSocket reconnect, report reload, mobile width, and a missing target. | Publish and merge Milestone 5, then begin evaluation and observability. |
 
 ## Update protocol
 

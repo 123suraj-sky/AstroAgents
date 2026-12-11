@@ -11,6 +11,14 @@ from app.tools.analysis.kepler import (
 )
 
 
+class LightCurveSeries(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    source_sha256: str
+    time_bkjd: list[float]
+    normalized_flux: list[float]
+
+
 class ToolResults(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
 
@@ -19,3 +27,4 @@ class ToolResults(BaseModel):
     anomalies: Anomalies
     signal_features: SignalFeatures
     odd_even_depth: OddEvenDepth | None = None
+    light_curve: LightCurveSeries | None = None

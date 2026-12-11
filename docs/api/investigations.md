@@ -59,6 +59,22 @@ Report method references resolve to paths inside the result document. The
 report preserves raw product digests, the analyzed CSV digest, coverage,
 quality policy, units, and method warnings.
 
+## Research workspace
+
+With the API running, run `npm ci` and `npm run dev` in `frontend/`, then
+open the URL printed by Vite. Vite proxies HTTP and WebSocket requests under
+`/api` to `http://127.0.0.1:8000`. Set `ASTROAGENTS_API_PROXY` before starting
+Vite to change the upstream. Production hosting must forward same-origin
+`/api` requests and WebSocket upgrades to FastAPI.
+
+Enter a prepared KIC target and a research question. The run URL can reopen
+the investigation and replay its timeline. Completed runs have plot CSVs
+and a report. New results persist the analyzed cadence time and normalized
+flux under `tools.light_curve`, with the source SHA-256. The periodogram uses
+the saved Lomb–Scargle grid. The phase plot uses the validated BLS period
+and epoch when the candidate screen passes. Earlier results remain readable
+and may have no saved cadence series.
+
 ## Agent workflow
 
 The LangGraph run moves through Research Manager, Data Scientist, Signal

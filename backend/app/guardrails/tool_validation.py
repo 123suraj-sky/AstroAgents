@@ -8,6 +8,18 @@ from app.schemas.tools import ToolResults
 
 
 def validate_tool_results(dataset: Dataset, tools: ToolResults) -> None:
+    curve = tools.light_curve
+    if curve is not None and (
+        curve.source_sha256 != dataset.curve_sha256
+        or not curve.time_bkjd
+        or len(curve.time_bkjd) != len(curve.normalized_flux)
+        or len(curve.time_bkjd) != dataset.cadences
+        or curve.time_bkjd[0] != dataset.time_start
+        or curve.time_bkjd[-1] != dataset.time_end
+        or any(left > right for left, right in zip(curve.time_bkjd, curve.time_bkjd[1:]))
+    ):
+        raise ScientificValidationError("Plot series does not match the analyzed light curve")
+
     periodogram, transit, anomalies, features, diagnostic = (
         tools.periodogram,
         tools.transit_search,

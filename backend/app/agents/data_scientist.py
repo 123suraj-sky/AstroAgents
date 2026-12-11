@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, ValidationError
 from app.schemas.events import ToolName
 from app.schemas.reports import Dataset, Product
 from app.schemas.research import Stage
-from app.schemas.tools import ToolResults
+from app.schemas.tools import LightCurveSeries, ToolResults
 from app.tools.analysis.kepler import (
     calculate_periodogram,
     compare_odd_even_depth,
@@ -132,6 +132,11 @@ def analyze(
             transit_search=transit,
             anomalies=anomalies,
             signal_features=features,
+            light_curve=LightCurveSeries(
+                source_sha256=curve.source_sha256,
+                time_bkjd=curve.time.tolist(),
+                normalized_flux=curve.flux.tolist(),
+            ),
         ),
     )
 
@@ -145,10 +150,4 @@ def reanalyze(
         "#/tools/odd_even_depth",
         lambda: compare_odd_even_depth(curve, tools.transit_search),
     )
-    return ToolResults(
-        periodogram=tools.periodogram,
-        transit_search=tools.transit_search,
-        anomalies=tools.anomalies,
-        signal_features=tools.signal_features,
-        odd_even_depth=diagnostic,
-    )
+    return tools.model_copy(update={"odd_even_depth": diagnostic})

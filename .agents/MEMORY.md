@@ -135,3 +135,8 @@ this file as a duplicate task log.
   values and uncertainties point into the saved tool artifacts. Tool and
   report guardrails block inconsistent provenance, values or interpretations
   before publishing a result.
+- Milestone 5 reopens investigations by run URL and replays persisted WebSocket
+  events by sequence. Vite proxies HTTP and WebSockets on /api to FastAPI.
+- New reports persist a digest-linked cadence snapshot. The browser plots the
+  saved Lomb–Scargle spectrum and folds the saved cadences only on a supported
+  BLS fit. Older result documents can omit the cadence snapshot.

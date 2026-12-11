@@ -165,6 +165,11 @@ def test_live_flow_and_result_survives_restart(settings, prepared_target, monkey
             assert report["research_question"] == REQUEST["research_question"]
             assert report["dataset"]["cadences"] == 4309
             assert report["dataset"]["products"][0]["quarter"] == 9
+            series = tools["light_curve"]
+            assert series["source_sha256"] == report["dataset"]["curve_sha256"]
+            assert len(series["time_bkjd"]) == len(series["normalized_flux"]) == 4309
+            assert series["time_bkjd"][0] == report["dataset"]["time_start"]
+            assert series["time_bkjd"][-1] == report["dataset"]["time_end"]
             assert (
                 report["dataset"]["curve_sha256"]
                 == tools["periodogram"]["method"]["source_sha256"]
@@ -300,6 +305,7 @@ def test_injected_transit_critic_loop(
     ] == [0, 0, 1] + ([1] if repeat_request else [])
     report, tools = body["report"], body["tools"]
     assert tools["transit_search"]["candidate_supported"] is True
+    assert tools["light_curve"]["source_sha256"] == report["dataset"]["curve_sha256"]
     assert abs(tools["transit_search"]["best_fit"]["period_days"] - 3.41) < 0.017
     diagnostic = tools["odd_even_depth"]
     assert diagnostic["odd_events"] >= 2 and diagnostic["even_events"] >= 2

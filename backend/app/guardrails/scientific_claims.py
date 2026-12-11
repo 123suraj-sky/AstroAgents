@@ -108,7 +108,9 @@ def validate_assessment(report: InvestigationReport, tools: ToolResults) -> None
             "Observation and evidence identifiers must be distinct"
         )
 
-    artifacts = tools.model_dump(mode="json")
+    # The light curve is an input snapshot tied to the dataset's preparation
+    # provenance. Observation pointers refer to derived measurements.
+    artifacts = tools.model_dump(mode="json", exclude={"light_curve"})
     expected_artifacts = {
         f"#/tools/{key}" for key, value in artifacts.items() if value is not None
     }
