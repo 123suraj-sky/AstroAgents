@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 1 is on master. Milestone 2 backend acceptance checks passed.
-- **Branch:** feature/investigation-backend. Publish and merge under the milestone completion rule.
-- **Completed this turn:** Added typed backend contracts, a PostgreSQL investigation queue, reports and tool results, start/status/result HTTP endpoints, and a resumable WebSocket event stream. Verified the full flow and restart behavior with 13 passing backend tests.
-- **Next action:** Implement the Milestone 3 agent workflow on top of the persisted investigation state and deterministic tools.
+- **Phase:** Milestone 2 is on master. Milestone 3 agent workflow acceptance checks passed.
+- **Branch:** feature/kepler-agent-workflow. Publish and merge under the milestone completion rule.
+- **Completed this turn:** Integrated the six-role LangGraph workflow, scoped science and literature tools, typed agent/tool progress, and a single critic-triggered odd/even depth diagnostic. Verified baseline, injected, duplicate-request, and recovery paths against PostgreSQL. All 18 backend tests passed.
+- **Next action:** Implement the Milestone 4 evidence retrieval, citation verification, and scientific guardrails.
 
 ## Work log
 
@@ -31,6 +31,7 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Screened KIC 11904148 against official catalogs and built the quarter 9 development pair. The reference BLS recovered the injected period at 3.4102 days. Recorded data provenance, case isolation, tolerances, and the MVP report contract. | Build and validate the Milestone 1 science tools. |
 | 2026-12-11 | Verified Milestone 0 on master and completed Milestone 1 science tools. Recovered the injected transit at 3.41020 days, abstained on the baseline, and verified repeatable CLI output. | Publish and merge Milestone 1, then implement backend contracts and persistence. |
 | 2026-12-12 | Implemented and verified Milestone 2 with PostgreSQL, typed HTTP and WebSocket interfaces, one-target deterministic reports, and interruption recovery. | Publish and merge Milestone 2, then implement the agent workflow. |
+| 2026-12-12 | Completed the Milestone 3 LangGraph agent workflow. Tested the direct report path, critic-driven re-analysis, and budget enforcement across the persisted API. | Publish and merge Milestone 3, then implement the evidence and guardrail milestone. |
 
 ## Update protocol
 

@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.tools.analysis.kepler import (
     Anomalies,
+    OddEvenDepth,
     Periodogram,
     SignalFeatures,
     TransitSearch,
@@ -17,3 +18,4 @@ class ToolResults(BaseModel):
     transit_search: TransitSearch
     anomalies: Anomalies
     signal_features: SignalFeatures
+    odd_even_depth: OddEvenDepth | None = None

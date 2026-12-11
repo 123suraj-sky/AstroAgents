@@ -14,11 +14,11 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
+from app.agents import critic, data_scientist
 from app.config.settings import Settings
 from app.database.session import InvestigationStore
 from app.main import create_app
 from app.schemas.research import InvestigationRequest
-from app.services import research_service
 
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = "KIC-11904148"
@@ -87,16 +87,14 @@ def _drain(socket, last_sequence=0):
 def test_live_flow_and_result_survives_restart(settings, prepared_target, monkeypatch):
     release = Event()
     entered = Event()
-    calculate = research_service.calculate_periodogram
+    calculate = data_scientist.calculate_periodogram
 
     def wait_for_subscription(curve):
         entered.set()
         assert release.wait(10)
         return calculate(curve)
 
-    monkeypatch.setattr(
-        research_service, "calculate_periodogram", wait_for_subscription
-    )
+    monkeypatch.setattr(data_scientist, "calculate_periodogram", wait_for_subscription)
     with TestClient(create_app(settings)) as client:
         try:
             response = client.post(API, json={**REQUEST, "target_id": TARGET.lower()})
@@ -114,21 +112,39 @@ def test_live_flow_and_result_survives_restart(settings, prepared_target, monkey
             assert pending.status_code == 409
             assert pending.json()["code"] == "result_pending"
             with client.websocket_connect(location + "/events") as socket:
-                initial = [socket.receive_json() for _ in range(3)]
-                assert [event["sequence"] for event in initial] == [1, 2, 3]
+                initial = [socket.receive_json() for _ in range(6)]
+                assert [event["sequence"] for event in initial] == list(range(1, 7))
                 assert [event["stage"] for event in initial] == [
                     "queued",
+                    "research_manager",
+                    "research_manager",
+                    "load_data",
                     "load_data",
                     "periodogram",
                 ]
                 release.set()
-                remaining = _drain(socket, last_sequence=3)
-            assert [event["stage"] for event in remaining] == [
-                "transit_search",
-                "anomalies",
-                "signal_features",
+                remaining = _drain(socket, last_sequence=6)
+            assert [
+                event["stage"]
+                for event in remaining
+                if not (event["workflow"] and event["workflow"]["tool"])
+            ] == [
+                "signal_analyst",
+                "literature_agent",
+                "hypothesis_agent",
+                "critic",
                 "report",
                 "completed",
+            ]
+            assert [
+                event["workflow"]["result_reference"]
+                for event in remaining
+                if (event["workflow"] and event["workflow"]["result_reference"])
+            ] == [
+                "#/tools/periodogram",
+                "#/tools/transit_search",
+                "#/tools/anomalies",
+                "#/tools/signal_features",
             ]
             assert all(
                 event["investigation_id"] == investigation_id
@@ -159,8 +175,8 @@ def test_live_flow_and_result_survives_restart(settings, prepared_target, monkey
     with TestClient(create_app(settings)) as restarted:
         assert restarted.get(location).json()["status"] == "completed"
         assert restarted.get(location + "/result").json() == data
-        with restarted.websocket_connect(location + "/events?after=3") as socket:
-            assert _drain(socket, last_sequence=3) == remaining
+        with restarted.websocket_connect(location + "/events?after=6") as socket:
+            assert _drain(socket, last_sequence=6) == remaining
 
 
 def test_invalid_missing_and_failed_investigations(settings):
@@ -200,13 +216,13 @@ def test_worker_recovers_interrupted_run(settings):
             f"{API}/{created.investigation_id}/events"
         ) as socket:
             events = _drain(socket)
-    assert [event["status"] for event in events] == [
+    assert [event["status"] for event in events[:4]] == [
         "queued",
         "running",
         "queued",
         "running",
-        "failed",
     ]
+    assert events[-1]["status"] == "failed"
     assert events[2]["message"] == "Requeued after worker interruption"
 
 
@@ -215,3 +231,84 @@ def test_storage_unconfigured():
         response = client.post(API, json=REQUEST)
         assert response.status_code == 503
         assert response.json()["code"] == "data_unavailable"
+
+
+@pytest.mark.parametrize("repeat_request", [False, True])
+def test_injected_transit_critic_loop(
+    settings, prepared_target, monkeypatch, repeat_request
+):
+    # Only one neutral CSV is copied into the API's configured data root.
+    pair = settings.light_curve_dir.parent / f"{settings.light_curve_dir.name}_pair"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/build_kepler_benchmark.py"),
+            "--output",
+            str(pair),
+        ],
+        check=True,
+    )
+    prepared_target.write_bytes(
+        (pair / "inputs/KDR25-002/light_curve.csv").read_bytes()
+    )
+    if repeat_request:
+        review = critic.critique
+
+        def request_again(hypotheses, diagnostic):
+            return review(hypotheses, None)
+
+        monkeypatch.setattr(critic, "critique", request_again)
+
+    with TestClient(create_app(settings)) as client:
+        response = client.post(API, json=REQUEST)
+        assert response.status_code == 202
+        location = response.headers["Location"]
+        with client.websocket_connect(location + "/events") as socket:
+            events = _drain(socket)
+        assert events[-1]["status"] == "completed"
+        result = client.get(location + "/result")
+        assert result.status_code == 200
+        body = result.json()
+
+    calls = [
+        event["workflow"]
+        for event in events
+        if (event["workflow"] and event["workflow"]["tool"] == "compare_odd_even_depth")
+    ]
+    assert [
+        (call["agent"], call["iteration"], call["result_reference"]) for call in calls
+    ] == [
+        ("data_scientist", 1, None),
+        ("data_scientist", 1, "#/tools/odd_even_depth"),
+    ]
+    assert [
+        event["workflow"]["iteration"] for event in events if event["stage"] == "critic"
+    ] == [0, 0, 1] + ([1] if repeat_request else [])
+    report, tools = body["report"], body["tools"]
+    assert tools["transit_search"]["candidate_supported"] is True
+    assert abs(tools["transit_search"]["best_fit"]["period_days"] - 3.41) < 0.017
+    diagnostic = tools["odd_even_depth"]
+    assert diagnostic["odd_events"] >= 2 and diagnostic["even_events"] >= 2
+    assert diagnostic["absolute_difference_snr"] < 3
+    observation = next(
+        item
+        for item in report["observed_signals"]
+        if item["observation_id"] == "odd_even_depth_difference"
+    )
+    assert observation["value"] == diagnostic["even_minus_odd_depth"]
+    assert observation["uncertainty"] == diagnostic["difference_error"]
+    assert report["literature_evidence"][0]["claim_links"] == ["alternating_eclipses"]
+    assert len(report["candidate_hypotheses"]) == 2
+    assert report["additional_analysis"][0]["status"] == "completed"
+    assert (
+        report["additional_analysis"][0]["result_reference"] == "#/tools/odd_even_depth"
+    )
+    if repeat_request:
+        assert [entry["status"] for entry in report["additional_analysis"]] == [
+            "completed",
+            "blocked",
+        ]
+        assert report["critic_findings"][0]["disposition"] == "blocked"
+    else:
+        assert len(report["additional_analysis"]) == 1
+        assert report["critic_findings"][0]["disposition"] == "checked"

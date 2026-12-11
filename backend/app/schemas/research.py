@@ -30,10 +30,16 @@ class Status(str, Enum):
 Stage = Literal[
     "queued",
     "load_data",
+    "research_manager",
     "periodogram",
     "transit_search",
     "anomalies",
     "signal_features",
+    "signal_analyst",
+    "literature_agent",
+    "hypothesis_agent",
+    "critic",
+    "reanalysis",
     "report",
     "completed",
 ]

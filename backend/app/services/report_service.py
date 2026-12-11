@@ -34,6 +34,15 @@ def build_report(
             ("signal_features", features),
         )
     ]
+    diagnostic = tools.odd_even_depth
+    if diagnostic is not None:
+        methods.append(
+            MethodRecord(
+                method=diagnostic.method,
+                input_reference=dataset.curve_sha256,
+                output_reference="#/tools/odd_even_depth",
+            )
+        )
     observations = [
         Observation(
             observation_id="peak_period",
@@ -70,6 +79,17 @@ def build_report(
                     method_reference="#/tools/signal_features",
                 )
             )
+    if diagnostic is not None and diagnostic.even_minus_odd_depth is not None:
+        observations.append(
+            Observation(
+                observation_id="odd_even_depth_difference",
+                quantity="Even minus odd fitted depth",
+                value=diagnostic.even_minus_odd_depth,
+                uncertainty=diagnostic.difference_error,
+                unit=diagnostic.method.units["even_minus_odd_depth"],
+                method_reference="#/tools/odd_even_depth",
+            )
+        )
     return InvestigationReport(
         investigation_id=status.investigation_id,
         target_id=status.request.target_id,

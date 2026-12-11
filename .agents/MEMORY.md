@@ -117,3 +117,12 @@ this file as a duplicate task log.
   named by canonical KIC ID. Evaluator truth stays outside the API. The
   report currently contains deterministic observations and provenance;
   agent-driven evidence and hypotheses build on the existing typed state.
+- Milestone 3 invokes six scoped LangGraph roles through the PostgreSQL
+  worker. Agent policies are deterministic. Progress attributes tool calls
+  and result pointers to the investigation and graph iteration. Worker
+  recovery reruns the graph from prepared inputs.
+- Only the Data Scientist can read the prepared curve or execute numerical
+  tools. The Critic can request one odd/even depth comparison on a supported
+  BLS candidate. The Hypothesis Agent and Critic revisit the result, and a
+  duplicate request is blocked. The Literature Agent uses a curated Kepler
+  method reference pending broader Milestone 4 evidence retrieval.

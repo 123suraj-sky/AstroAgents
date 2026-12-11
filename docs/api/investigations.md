@@ -57,8 +57,33 @@ failure from status, result, or the WebSocket. Interactive API documentation is 
 
 Report method references resolve to paths inside the result document. The
 report preserves raw product digests, the analyzed CSV digest, coverage,
-quality policy, units, and method warnings. Evidence, hypotheses, and critique
-sections are empty until the agent workflow supplies those records.
+quality policy, units, and method warnings.
+
+## Agent workflow
+
+The LangGraph run moves through Research Manager, Data Scientist, Signal
+Analyst, Literature Agent, Hypothesis Agent, and Critic before producing the
+report. The agents use deterministic policies and run without model
+credentials. The Data Scientist alone reads raw curve values and runs
+scientific tools. The Literature Agent can look up a curated methodological
+reference, and the remaining roles work from scoped, structured summaries.
+
+A supported BLS candidate lets the Critic request one odd/even depth check at
+the fitted ephemeris. The Data Scientist compares weighted in-transit flux
+across alternating events and propagates flux uncertainty. Each group needs
+at least two windows with at least two cadences each. The Hypothesis Agent
+and Critic reconsider the explanations afterward. A repeated request is
+recorded as blocked. A baseline without a supported candidate goes directly
+from critique to report. The provisional depth-difference screen supplies
+follow-up evidence and cannot establish or rule out a planetary origin.
+
+Agent and tool events carry a `workflow` object with the role, iteration, and
+tool name where applicable. A successful tool event links to its result by
+JSON pointer within the completed result document. The report records
+observations, hypotheses, critique, and the outcome of any additional
+analysis. The literature scope is a curated Kepler Data Validation method
+reference, with broader evidence retrieval scheduled for Milestone 4.
+
 
 One worker per database runs the queue. After an interrupted process releases
 its PostgreSQL session lock, a worker requeues any interrupted investigation

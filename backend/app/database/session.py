@@ -9,7 +9,7 @@ import psycopg
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
-from app.schemas.events import ProgressEvent
+from app.schemas.events import ProgressEvent, WorkflowTrace
 from app.schemas.research import (
     Failure,
     InvestigationRequest,
@@ -115,8 +115,8 @@ class InvestigationStore:
                 conn,
                 InvestigationStatus.model_validate(row[0]),
                 Status.RUNNING,
-                "load_data",
-                "Loading prepared Kepler light curve",
+                "research_manager",
+                "Investigation started",
             )
 
     def recover_interrupted(self, conn: Connection) -> None:
@@ -143,6 +143,7 @@ class InvestigationStore:
         *,
         result: InvestigationResult | None = None,
         failure: Failure | None = None,
+        workflow: WorkflowTrace | None = None,
     ) -> InvestigationStatus:
         updated = InvestigationStatus(
             investigation_id=current.investigation_id,
@@ -163,12 +164,15 @@ class InvestigationStore:
                     current.investigation_id,
                 ),
             )
-            self._record_event(conn, updated, message)
+            self._record_event(conn, updated, message, workflow)
         return updated
 
     @staticmethod
     def _record_event(
-        conn: Connection, status: InvestigationStatus, message: str
+        conn: Connection,
+        status: InvestigationStatus,
+        message: str,
+        workflow: WorkflowTrace | None = None,
     ) -> None:
         event = ProgressEvent(
             investigation_id=status.investigation_id,
@@ -178,6 +182,7 @@ class InvestigationStore:
             stage=status.stage,
             message=message,
             failure=status.failure,
+            workflow=workflow,
         )
         conn.execute(
             "INSERT INTO investigation_events VALUES (%s, %s, %s)",

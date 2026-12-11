@@ -237,3 +237,66 @@ def extract_signal_features(curve: LightCurve, search: TransitSearch) -> SignalF
         {**search.method.units, "second_minus_first_half_flux": "normalized flux"}, warnings,
     )
     return SignalFeatures(method, fit, "box" if fit else None, difference)
+
+
+ODD_EVEN_DIFFERENCE_SCREEN = 3.0
+
+
+@dataclass(frozen=True)
+class OddEvenDepth:
+    method: Method
+    odd_events: int
+    even_events: int
+    even_minus_odd_depth: float | None
+    difference_error: float | None
+    absolute_difference_snr: float | None
+
+
+def compare_odd_even_depth(curve: LightCurve, search: TransitSearch) -> OddEvenDepth:
+    """Compare alternating in-transit depths at the fixed BLS ephemeris."""
+    if not search.candidate_supported or curve.source_sha256 != search.method.source_sha256:
+        raise ScienceError("invalid_request", "Odd-even analysis requires a supported fit to this curve")
+    time, flux, error = _weighted_data(curve)
+    fit = search.best_fit
+    cycle, phase = _event_phase(time, fit)
+    in_transit = np.abs(phase) < fit.duration_days / 2
+    events, counts = np.unique(cycle[in_transit], return_counts=True)
+    sampled = events[counts >= 2]
+    # The fitted reference midpoint is event one, even when the first window has no data.
+    odd_cycles = sampled[sampled % 2 == 0]
+    even_cycles = sampled[sampled % 2 == 1]
+    odd = in_transit & np.isin(cycle, odd_cycles)
+    even = in_transit & np.isin(cycle, even_cycles)
+    warnings: tuple[str, ...] = (
+        "The statistic assumes independent flux errors and a shared baseline.",
+        "Depth agreement alone cannot rule out eclipsing binaries or systematics.",
+    )
+    difference = uncertainty = snr = None
+    if len(odd_cycles) >= 2 and len(even_cycles) >= 2:
+        weights = 1 / np.square(error[odd | even])
+        selected_flux = flux[odd | even]
+        odd_group = odd[odd | even]
+        odd_weights, even_weights = weights[odd_group], weights[~odd_group]
+        difference = float(
+            np.average(selected_flux[odd_group], weights=odd_weights)
+            - np.average(selected_flux[~odd_group], weights=even_weights)
+        )
+        uncertainty = float(np.sqrt(1 / odd_weights.sum() + 1 / even_weights.sum()))
+        if uncertainty <= 0 or not np.isfinite([difference, uncertainty]).all():
+            raise ScienceError("analysis_failed", "Odd-even comparison produced invalid values")
+        snr = abs(difference) / uncertainty
+        if not np.isfinite(snr):
+            raise ScienceError("analysis_failed", "Odd-even comparison produced nonfinite SNR")
+    else:
+        warnings += ("Need two sampled windows in each parity group; comparison abstained.",)
+    method = Method(
+        "weighted_odd_even_depth", 1, curve.source_sha256, int((odd | even).sum()),
+        {"period_days": fit.period_days, "epoch_bkjd": fit.epoch_bkjd,
+         "duration_days": fit.duration_days, "minimum_events_per_group": 2.0,
+         "minimum_cadences_per_event": 2.0, "provisional_difference_snr": ODD_EVEN_DIFFERENCE_SCREEN},
+        {"odd_events": "count", "even_events": "count",
+         "even_minus_odd_depth": "normalized flux", "difference_error": "normalized flux",
+         "absolute_difference_snr": "dimensionless"},
+        (*_weight_warnings(curve, time), *warnings),
+    )
+    return OddEvenDepth(method, len(odd_cycles), len(even_cycles), difference, uncertainty, snr)
