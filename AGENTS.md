@@ -252,6 +252,7 @@ Every research session produces a trace. When adding new agent interactions:
 ## 9. Git Hygiene
 
 - **Never commit to `main` directly.** Always use a feature branch.
+- **Commit completed work regularly** — each agent must create a commit when a milestone is achieved or a cohesive set of significant files has changed. Use the `codex/` branch prefix, stage only the files for that change, and use a clear imperative commit message. Do not leave completed milestones as uncommitted workspace changes.
 - **Stage specific files** — not `git add .` or `git add -A`.
 - **Never commit `.env` files** — use `.env.example` as the template.
 - Commit messages: imperative mood, present tense (`Add hypothesis agent routing`, not `Added` or `Adding`).
@@ -273,6 +274,7 @@ Every research session produces a trace. When adding new agent interactions:
 
 - [ ] Read `.agents/TASKS.md` and `.agents/MEMORY.md` before starting
 - [ ] Update `.agents/TASKS.md` and `.agents/MEMORY.md` at the end of every work turn
+- [ ] Commit a completed milestone or significant cohesive change on a feature branch
 - [ ] Read the relevant `docs/` files for the task
 - [ ] No inline SVGs for static icons — all in `frontend/src/assets/`
 - [ ] No emoji used as UI icons
