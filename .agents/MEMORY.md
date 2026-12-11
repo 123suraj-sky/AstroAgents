@@ -109,3 +109,11 @@ this file as a duplicate task log.
   with at least two retained weighted cadences each. It preserved feature
   abstention on the baseline and recovered all four injected transit
   parameters within tolerance. The threshold needs independent validation.
+- Milestone 2 persists investigation status, ordered progress events, and
+  report/tool results in PostgreSQL. One session-locked worker per database
+  recovers interrupted runs. The WebSocket replays events after a sequence
+  cursor. Setup and route contracts are in docs/api/investigations.md.
+- The backend uses server-configured prepared light-curve CSVs and sidecars
+  named by canonical KIC ID. Evaluator truth stays outside the API. The
+  report currently contains deterministic observations and provenance;
+  agent-driven evidence and hypotheses build on the existing typed state.

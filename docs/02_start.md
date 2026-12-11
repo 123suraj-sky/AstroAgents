@@ -38,7 +38,7 @@ Research Report
 
 We should **not** start with "discover anything in astronomy." That's too broad. The authoritative requirements and exclusions are in `docs/Phase 0 - Project Specification/14_MVP_Scope.md`.
 
-Build sequencing and acceptance checks live in `docs/15_MVP_Implementation_Plan.md`.
+Build sequencing and acceptance checks live in `docs/15_MVP_Implementation_Plan.md`. See the [investigation API setup](api/investigations.md) to run the persisted backend flow.
 
 ---
 

@@ -1,0 +1,19 @@
+"""Serialization contract for the deterministic tool outputs."""
+
+from pydantic import BaseModel, ConfigDict
+
+from app.tools.analysis.kepler import (
+    Anomalies,
+    Periodogram,
+    SignalFeatures,
+    TransitSearch,
+)
+
+
+class ToolResults(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    periodogram: Periodogram
+    transit_search: TransitSearch
+    anomalies: Anomalies
+    signal_features: SignalFeatures

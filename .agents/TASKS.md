@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 0 is on master. Milestone 1 science acceptance checks passed.
-- **Branch:** feature/kepler-science-tools. Publish and merge under the milestone completion rule.
-- **Completed this turn:** Rebuilt both cases from the pinned FITS and validated the deterministic Lomb–Scargle, BLS, robust cadence anomaly and folded feature tools. Both controlled cases passed and the backend suite passed (9 tests).
-- **Next action:** Start Milestone 2 backend contracts and persistence from the verified science output types. Independent cases are still required for performance calibration.
+- **Phase:** Milestone 1 is on master. Milestone 2 backend acceptance checks passed.
+- **Branch:** feature/investigation-backend. Publish and merge under the milestone completion rule.
+- **Completed this turn:** Added typed backend contracts, a PostgreSQL investigation queue, reports and tool results, start/status/result HTTP endpoints, and a resumable WebSocket event stream. Verified the full flow and restart behavior with 13 passing backend tests.
+- **Next action:** Implement the Milestone 3 agent workflow on top of the persisted investigation state and deterministic tools.
 
 ## Work log
 
@@ -30,6 +30,7 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Retrieved and prepared all 15 public Kepler-10 long-cadence products; output contains 45,514 retained cadences across products. Canonicalized KIC display IDs. The NASA Exoplanet Archive TAP metadata query returned HTTP 503, so baseline eligibility is still unverified. | Retry KOI/TCE metadata via an official interface, select an eligible baseline, analyze its existing periodic signals, then implement isolated controlled cases. |
 | 2026-12-11 | Screened KIC 11904148 against official catalogs and built the quarter 9 development pair. The reference BLS recovered the injected period at 3.4102 days. Recorded data provenance, case isolation, tolerances, and the MVP report contract. | Build and validate the Milestone 1 science tools. |
 | 2026-12-11 | Verified Milestone 0 on master and completed Milestone 1 science tools. Recovered the injected transit at 3.41020 days, abstained on the baseline, and verified repeatable CLI output. | Publish and merge Milestone 1, then implement backend contracts and persistence. |
+| 2026-12-12 | Implemented and verified Milestone 2 with PostgreSQL, typed HTTP and WebSocket interfaces, one-target deterministic reports, and interruption recovery. | Publish and merge Milestone 2, then implement the agent workflow. |
 
 ## Update protocol
 

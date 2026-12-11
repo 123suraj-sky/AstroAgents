@@ -2,9 +2,12 @@
 
 from dataclasses import dataclass, replace
 
-import astropy
+import astropy  # type: ignore[import-untyped]
 import numpy as np
-from astropy.timeseries import BoxLeastSquares, LombScargle
+from astropy.timeseries import (  # type: ignore[import-untyped]
+    BoxLeastSquares,
+    LombScargle,
+)
 
 from app.tools.data.light_curve import TIME_BASIS, FloatArray, LightCurve, ScienceError
 
@@ -192,7 +195,7 @@ def detect_anomalies(curve: LightCurve, *, threshold: float = 6.0) -> Anomalies:
         raise ScienceError("invalid_request", "Anomaly threshold must be finite and positive")
     residual = curve.flux - np.median(curve.flux)
     scale = float(1.4826 * np.median(np.abs(residual)))
-    warnings = ("Cadence flags can reflect real variability or instrumental effects.",)
+    warnings: tuple[str, ...] = ("Cadence flags can reflect real variability or instrumental effects.",)
     points: tuple[Anomaly, ...] = ()
     if scale > 0:
         z = residual / scale
