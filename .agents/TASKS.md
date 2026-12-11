@@ -11,14 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 0 benchmark and requirements complete. Milestone 1 data access and science tools are next.
-- **Branch:** `feature/kepler-mvp-foundation`.
-- **Recent commits:** `c085105` — planning/handoff docs and validation fixture; `6a14b91` — Kepler retrieval and preparation scripts; `27c4472` — project-focused branch naming policy; `ca3f9ee` — milestone push/merge policy.
-- **Git completion rule:** Push the feature branch and merge/push `master` after documented acceptance checks pass.
-- **Completed this turn:** Used the NASA archive legacy API to screen KIC 11904148, pinned the public DR25 quarter 9 FITS, and built the paired development cases with separate case inputs and evaluator labels. Documented the request, report, and failure shapes and the characterization tolerances.
-- **Portfolio assessment:** One light curve proves data access/parsing only; it is not a sufficient evaluation dataset or complete portfolio deliverable. No multi-terabyte archive is required. Focus next on a reproducible, evaluated end-to-end vertical slice with a small curated benchmark.
-- **Blocked by:** Nothing for Milestone 0. NASA TAP returned HTTP 503. Working legacy queries supplied the needed catalog evidence.
-- **Next action:** Implement typed deterministic periodogram, BLS, anomaly, and signal feature tools. Use the development pair as the first regression fixture and add independent evaluation targets before assessing generalization.
+- **Phase:** Milestone 0 is on master. Milestone 1 science acceptance checks passed.
+- **Branch:** feature/kepler-science-tools. Publish and merge under the milestone completion rule.
+- **Completed this turn:** Rebuilt both cases from the pinned FITS and validated the deterministic Lomb–Scargle, BLS, robust cadence anomaly and folded feature tools. Both controlled cases passed and the backend suite passed (9 tests).
+- **Next action:** Start Milestone 2 backend contracts and persistence from the verified science output types. Independent cases are still required for performance calibration.
 
 ## Work log
 
@@ -33,6 +29,7 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Added the requested milestone-completion flow: push the feature branch, merge into `master`, and push `master` after acceptance criteria are met, subject to remote protections. | Current milestone remains incomplete; continue data-path validation and benchmark selection before publishing/merging. |
 | 2026-12-11 | Retrieved and prepared all 15 public Kepler-10 long-cadence products; output contains 45,514 retained cadences across products. Canonicalized KIC display IDs. The NASA Exoplanet Archive TAP metadata query returned HTTP 503, so baseline eligibility is still unverified. | Retry KOI/TCE metadata via an official interface, select an eligible baseline, analyze its existing periodic signals, then implement isolated controlled cases. |
 | 2026-12-11 | Screened KIC 11904148 against official catalogs and built the quarter 9 development pair. The reference BLS recovered the injected period at 3.4102 days. Recorded data provenance, case isolation, tolerances, and the MVP report contract. | Build and validate the Milestone 1 science tools. |
+| 2026-12-11 | Verified Milestone 0 on master and completed Milestone 1 science tools. Recovered the injected transit at 3.41020 days, abstained on the baseline, and verified repeatable CLI output. | Publish and merge Milestone 1, then implement backend contracts and persistence. |
 
 ## Update protocol
 

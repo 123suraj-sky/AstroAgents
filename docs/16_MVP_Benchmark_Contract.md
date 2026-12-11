@@ -208,3 +208,46 @@ scoring tolerances are defined, and at least the minimum positive/negative
 controlled examples pass the selection gate. The numeric performance threshold
 for declaring scientific success is a separate decision to make after baseline
 results are measured; do not invent a pass score before the baseline exists.
+
+## Milestone 1 science regression
+
+From the repository root, build the pair as above, then run the tools on one
+prepared CSV at a time. The CLI reads only the supplied CSV. The evaluator
+loads the matching truth separately after each run.
+
+```powershell
+cd backend
+python -m app.tools.analysis ../evaluation/generated/kepler_dr25/inputs/KDR25-001/light_curve.csv
+python -m app.tools.analysis ../evaluation/generated/kepler_dr25/inputs/KDR25-002/light_curve.csv
+python -m pytest
+```
+
+The same CLI accepts CSVs produced by `scripts/prepare_dataset.py`. Retain
+the preparation sidecar alongside the analysis output so the raw FITS
+provenance remains available. The output records the exact CSV digest,
+method versions, effective search parameters, units and warnings. Weighted
+searches require positive finite flux uncertainties and exclude other rows.
+The tools operate on median-normalized Kepler PDCSAP flux without extra
+detrending or clipping. For the benchmark, epoch values are BKJD.
+
+| Case | Strongest Lomb–Scargle period (days) | Best BLS period (days) | BLS depth SNR | Robust outlier cadences | Transit screen |
+|---|---:|---:|---:|---:|---|
+| KDR25-001, baseline | 16.04578 | 14.65807 | 6.71 | 0 | Features abstained |
+| KDR25-002, injected | 1.13680 | 3.41020 | 63.72 | 4 | Candidate supported |
+
+The recovered midpoint was 809.19688 BKJD, the duration was 0.16 days, and
+the fractional depth was 0.0025023. All four characterization errors fell
+within the v1 tolerances. The strongest Lomb–Scargle peak on the injection
+was near the one-third-period harmonic. The four faint outlier cadences
+fell inside the injected windows. The pair has no independent outlier
+labels, so tests also check bright and faint flags on a synthetic periodic
+curve. Rerunning each case produced identical JSON.
+
+The BLS screen uses depth SNR of at least 8 and at least three predicted
+windows with two or more measured cadences. The threshold is provisional
+and selected using this development baseline. Depth error is conditional
+on the selected box and independent measurement errors. Lomb–Scargle
+reports Astropy's approximate independent-frequency false-alarm
+probability, which assumes independent noise. Neither statistic has been
+calibrated on independent targets. Folded features report sampled windows,
+the fitted box model, and the median flux difference between its halves.

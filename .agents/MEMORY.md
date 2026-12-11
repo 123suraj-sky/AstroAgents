@@ -101,3 +101,11 @@ this file as a duplicate task log.
   runtime. Both cases belong to the same development split. Group by target
   when adding splits. Use the pair for regression checks, and retain separate
   independent cases for future performance measurements.
+- The Milestone 1 CLI consumes one prepared Kepler CSV by path and returns
+  deterministic science JSON or a typed error. Store the preparation sidecar
+  with the result. The benchmark runner compares output against evaluator
+  truth only after the science process returns.
+- The development screen uses BLS depth SNR >= 8 and at least three windows
+  with at least two retained weighted cadences each. It preserved feature
+  abstention on the baseline and recovered all four injected transit
+  parameters within tolerance. The threshold needs independent validation.
