@@ -253,6 +253,7 @@ Every research session produces a trace. When adding new agent interactions:
 
 - **Never commit to `main` directly.** Always use a feature branch.
 - **Commit completed work regularly** — each agent must create a commit when a milestone is achieved or a cohesive set of significant files has changed. Name branches for the project task or milestone (for example, `feature/kepler-mvp-foundation`); never include an AI agent, assistant, or tool brand in a branch name. Stage only the files for that change and use a clear imperative commit message. Do not leave completed milestones as uncommitted workspace changes.
+- **Push and merge completed milestones** — after the milestone's documented acceptance criteria are met, push its feature branch to `origin`, merge it into `master`, and push the updated `master`. Before merging, confirm the working tree is clean and the milestone is complete. Never force-push. If remote protections require a pull request or checks, follow that process rather than bypassing it. Do not push or merge an incomplete milestone.
 - **Stage specific files** — not `git add .` or `git add -A`.
 - **Never commit `.env` files** — use `.env.example` as the template.
 - Commit messages: imperative mood, present tense (`Add hypothesis agent routing`, not `Added` or `Adding`).
@@ -275,6 +276,7 @@ Every research session produces a trace. When adding new agent interactions:
 - [ ] Read `.agents/TASKS.md` and `.agents/MEMORY.md` before starting
 - [ ] Update `.agents/TASKS.md` and `.agents/MEMORY.md` at the end of every work turn
 - [ ] Commit a completed milestone or significant cohesive change on a feature branch
+- [ ] After a milestone is complete, push its feature branch and merge/push `master` following remote protections
 - [ ] Read the relevant `docs/` files for the task
 - [ ] No inline SVGs for static icons — all in `frontend/src/assets/`
 - [ ] No emoji used as UI icons

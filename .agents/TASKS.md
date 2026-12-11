@@ -13,7 +13,8 @@ Deliver the AstroAgents MVP defined in
 
 - **Phase:** Milestone 0 case selection / Milestone 1 data-access implementation.
 - **Branch:** `feature/kepler-mvp-foundation`.
-- **Recent commits:** `c085105` — planning/handoff docs and validation fixture; `6a14b91` — Kepler retrieval and preparation scripts.
+- **Recent commits:** `c085105` — planning/handoff docs and validation fixture; `6a14b91` — Kepler retrieval and preparation scripts; `27c4472` — project-focused branch naming policy.
+- **Git completion rule:** Push the feature branch and merge/push `master` only after the documented milestone acceptance criteria are complete. Current milestone is still open.
 - **Completed this turn:** Added the feature-branch commit rule to `AGENTS.md`; implemented one-KIC MAST long-cadence retrieval with a checksummed manifest and FITS cleaning/normalization to CSV with provenance metadata; declared NumPy, Astropy, and Astroquery dependencies; documented the data workflow.
 - **Portfolio assessment:** One light curve proves data access/parsing only; it is not a sufficient evaluation dataset or complete portfolio deliverable. No multi-terabyte archive is required. Focus next on a reproducible, evaluated end-to-end vertical slice with a small curated benchmark.
 - **In progress:** Identify eligible baseline targets and exercise the new retrieval/preparation path; keep benchmark truth outside agent-visible files.
@@ -30,6 +31,7 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-11 | Assessed portfolio sufficiency: the downloaded fixture is a retrieval smoke sample, not meaningful benchmark coverage. A small curated dataset plus working science, workflow, evaluation, and demo is the right target. | Establish target eligibility and implement the focused end-to-end MVP; do not expand archive volume for its own sake. |
 | 2026-12-11 | Created `codex/kepler-mvp-foundation` and committed the planning/handoff/validation batch as `c085105`. Added the ongoing feature-branch commit rule and implemented first MAST download and FITS preparation scripts with dependency declarations and data workflow docs. | Validate the scripts on the sample; select eligible baselines and implement evaluator-isolated injection cases. |
 | 2026-12-11 | Renamed the working branch to `feature/kepler-mvp-foundation` and clarified in `AGENTS.md` and shared memory that branch names must describe project work and must not contain AI/tool brand names. | Continue with script validation and benchmark baseline selection. |
+| 2026-12-11 | Added the requested milestone-completion flow: push the feature branch, merge into `master`, and push `master` after acceptance criteria are met, subject to remote protections. | Current milestone remains incomplete; continue data-path validation and benchmark selection before publishing/merging. |
 
 ## Update protocol
 
