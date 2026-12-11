@@ -26,8 +26,8 @@ Read it fully before writing a single line of code.
 
 Run through this checklist **every time**, in order:
 
-1. **Check `.agents/TASKS.md`** — see what is currently in progress. Never duplicate or conflict with active work.
-2. **Check `.agents/MEMORY.md`** — read known issues, past decisions, and context from previous sessions.
+1. **Check `.agents/TASKS.md`** — see what is currently in progress. Never duplicate or conflict with active work. Update the status and work log at the end of every work turn.
+2. **Check `.agents/MEMORY.md`** — read known issues, past decisions, and context from previous sessions. Add durable decisions and verified findings at the end of every work turn.
 3. **Read relevant `docs/` files** — before implementing anything, read the docs that relate to your task:
    - `docs/01_ps.md` — full project specification and architecture
    - `docs/02_start.md` — setup and getting started
@@ -272,6 +272,7 @@ Every research session produces a trace. When adding new agent interactions:
 ## 11. Quick Checklist Before Submitting Work
 
 - [ ] Read `.agents/TASKS.md` and `.agents/MEMORY.md` before starting
+- [ ] Update `.agents/TASKS.md` and `.agents/MEMORY.md` at the end of every work turn
 - [ ] Read the relevant `docs/` files for the task
 - [ ] No inline SVGs for static icons — all in `frontend/src/assets/`
 - [ ] No emoji used as UI icons

@@ -4,24 +4,24 @@ The key design principle will be:
 
 > **The agents investigate a scientific question, use real computational/data tools, challenge each other, and produce an evidence-backed result — while every step is evaluated and observable.**
 
-## 1. First, define the MVP
+## 1. MVP scope (confirmed)
 
-I suggest we start with one concrete scientific task:
+The MVP is one concrete scientific task:
 
-> **Given an astronomical dataset, identify anomalous objects and investigate why they are unusual.**
+> **Given one Kepler target and a research question, determine whether its light curve contains a statistically interesting periodic or transit-like signal, characterize it, compare it with scientific evidence, and report plausible explanations and uncertainty.**
 
 For example:
 
 ```text
-Astronomical Dataset
+One Kepler Target
         ↓
 Research Manager
         ↓
 Data Analysis
         ↓
-Anomaly Detection
+Periodic / Transit-like Signal Analysis
         ↓
-Interesting Objects
+Signal Characterization
         ↓
 Scientific Investigation
         ↓
@@ -36,7 +36,9 @@ Evaluation
 Research Report
 ```
 
-We should **not** start with "discover anything in astronomy." That's too broad.
+We should **not** start with "discover anything in astronomy." That's too broad. The authoritative requirements and exclusions are in `docs/Phase 0 - Project Specification/14_MVP_Scope.md`.
+
+Build sequencing and acceptance checks live in `docs/15_MVP_Implementation_Plan.md`.
 
 ---
 
