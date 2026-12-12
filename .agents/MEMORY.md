@@ -155,3 +155,7 @@ this file as a duplicate task log.
   WebSocket progress, cursor replay and saved baseline results. Recreating
   containers retained the browser report. Fresh Python 3.12 development
   dependencies passed all 28 tests and the pair reproduced and rescored.
+- Backend CI runs ruff check app tests and mypy app from backend before
+  pytest. Pass None explicitly for the start span duration before expanding
+  JSON metadata. The disabled Deploy switch is read in a step and exposed
+  as a job output for the downstream conditions.

@@ -35,6 +35,8 @@ docker run --rm -d --name astroagents-release-tests -e POSTGRES_PASSWORD=local_t
 docker exec astroagents-release-tests pg_isready -U postgres
 $env:ASTROAGENTS_TEST_DATABASE_URL = 'postgresql://postgres:local_test@127.0.0.1:55437/postgres'
 Push-Location backend
+../.venv/Scripts/python -m ruff check app tests
+../.venv/Scripts/python -m mypy app
 ../.venv/Scripts/python -m pytest -q tests ../evaluation/test_runner.py
 Pop-Location
 docker stop astroagents-release-tests

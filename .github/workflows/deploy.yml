@@ -12,7 +12,7 @@ on:
 
 # ─── Deploy Guard ─────────────────────────────────────────────────────────────
 # Set DEPLOY_ENABLED to 'true' when Render and Vercel are provisioned.
-# While 'false' every job is skipped and the workflow reports success —
+# While 'false' only the gate runs after a successful build —
 # safe to merge during development before the services are set up.
 env:
   DEPLOY_ENABLED: "false"
@@ -28,14 +28,16 @@ jobs:
   gate:
     name: Gate — Build Passed
     runs-on: ubuntu-latest
-    if: |
-      env.DEPLOY_ENABLED == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-       github.event.workflow_run.conclusion == 'success')
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    outputs:
+      enabled: ${{ steps.guard.outputs.enabled }}
 
     steps:
-      - name: Confirmed — proceeding with deploy
-        run: echo "✅ Build succeeded. Deploying to Render (backend) and Vercel (frontend)."
+      - name: Check deployment switch
+        id: guard
+        run: |
+          echo "enabled=$DEPLOY_ENABLED" >> "$GITHUB_OUTPUT"
+          echo "Deployment enabled = $DEPLOY_ENABLED"
 
   # ───────────────────────────────────────────────────────────────────────────
   # Deploy backend → Render
@@ -56,7 +58,7 @@ jobs:
     name: Deploy Backend → Render
     runs-on: ubuntu-latest
     needs: gate
-    if: needs.gate.result == 'success'
+    if: needs.gate.outputs.enabled == 'true'
     environment:
       name: production-backend
       url: ${{ vars.RENDER_BACKEND_URL }}
@@ -127,7 +129,7 @@ jobs:
     name: Deploy Frontend → Vercel
     runs-on: ubuntu-latest
     needs: gate
-    if: needs.gate.result == 'success'
+    if: needs.gate.outputs.enabled == 'true'
     environment:
       name: production-frontend
       url: ${{ vars.VERCEL_FRONTEND_URL }}

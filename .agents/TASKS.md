@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 7 release checks passed for the local Kepler MVP.
-- **Branch:** feature/kepler-release-readiness.
-- **Completed this turn:** Verified the Compose demo, report replay and persistence, fresh development install, 28 tests, build, lint and isolated evaluation with rescoring.
-- **Next action:** No further MVP milestones are scheduled. Keep broader validation separate from these development controls.
+- **Phase:** Post-release CI correction.
+- **Branch:** fix/workflow-span-typing.
+- **Completed this turn:** Reproduced and fixed the trace duration type error. Corrected the disabled deployment gate. Ruff, mypy and 28 local tests passed.
+- **Next action:** Verify the hosted Test and Build workflows on master.
 
 ## Work log
 
@@ -39,6 +39,8 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-12 | Built isolated evaluation and structured workflow tracing. Verified matching normalized reports and traces, transit tolerances, evidence coverage and 28 tests. | Publish Milestone 6 and continue release readiness. |
 
 | 2026-12-12 | Verified release setup with a new database and Python environment, browser and HTTP/WebSocket checks, restart recovery and both benchmark cases. | See README and docs/release.md for reproduction. |
+
+| 2026-12-12 | Fixed mypy failure at tracing.py:67, added static checks to release instructions and moved the deployment switch into a step. | Check hosted workflows after merge. |
 
 ## Update protocol
 

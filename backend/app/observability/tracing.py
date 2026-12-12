@@ -64,7 +64,7 @@ def workflow_span(
     token = _sequence.set(count(1)) if kind == "run" else None
     started = perf_counter()
     try:
-        record(investigation_id, kind, operation, iteration, "started", **details)
+        record(investigation_id, kind, operation, iteration, "started", None, **details)
         try:
             yield
         except Exception as exc:
