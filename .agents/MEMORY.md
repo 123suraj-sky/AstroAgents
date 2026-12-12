@@ -140,3 +140,10 @@ this file as a duplicate task log.
 - New reports persist a digest-linked cadence snapshot. The browser plots the
   saved Lomb–Scargle spectrum and folds the saved cadences only on a supported
   BLS fit. Older result documents can omit the cadence snapshot.
+- Milestone 6 uses evaluation/runner.py with a fresh public preparation
+  sidecar from scripts/build_kepler_benchmark.py. Each read-only case runs
+  offline in its own Docker container. Labels are joined after both exit.
+- See docs/evaluation/controlled.md for replay, metrics and caveats. Two
+  passes matched after excluding IDs, timing and dependent hashes. Baseline
+  and injection produced 72 and 93 events. Methodological coverage was
+  1/2 and 2/2 hypotheses respectively. This is one development target.

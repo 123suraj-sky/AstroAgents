@@ -116,6 +116,7 @@ def build(output: Path) -> None:
                 writer.writeheader()
                 for row, value in zip(baseline, case_flux):
                     writer.writerow({**row, "normalized_flux": repr(float(value))})
+            write_json(case_dir / "light_curve.metadata.json", preparation)
             write_json(case_dir / "case.json", {
                 "case_id": case_id, **public_source, "category": "transit_search",
                 "research_question": QUESTION, "light_curve": curve.name,

@@ -19,7 +19,7 @@ from app.guardrails.loop_control import allow_reanalysis
 from app.guardrails.permissions import require_tool_permission
 from app.guardrails.scientific_claims import validate_assessment
 from app.guardrails.tool_validation import validate_tool_results
-from app.observability.tracing import workflow_span
+from app.observability.tracing import record, workflow_span
 from app.rag.evidence import VerifiedLiterature
 from app.schemas.events import AgentRole, ToolName, WorkflowTrace
 from app.schemas.reports import (
@@ -63,6 +63,8 @@ def run_investigation(
     root: Path,
     progress: Progress,
 ) -> InvestigationResult:
+    run_id = status.investigation_id
+
     def emit(
         stage: Stage,
         message: str,
@@ -71,6 +73,16 @@ def run_investigation(
         tool: ToolName | None = None,
         result_reference: str | None = None,
     ) -> None:
+        record(
+            run_id,
+            "state",
+            stage,
+            iteration,
+            agent=agent,
+            tool=tool,
+            message=message,
+            result_reference=result_reference,
+        )
         progress(
             stage,
             message,
@@ -90,9 +102,14 @@ def run_investigation(
         reference: str,
         action: Callable[[], T],
     ) -> T:
-        require_tool_permission(role, name)
+        with workflow_span(
+            run_id, "permission", iteration, "guardrail", agent=role, tool=name
+        ):
+            require_tool_permission(role, name)
         emit(stage, f"Running {name}", role, iteration, name)
-        with workflow_span(status.investigation_id, name, iteration):
+        with workflow_span(
+            run_id, name, iteration, "tool", agent=role, result_reference=reference
+        ):
             result = action()
         emit(stage, f"Completed {name}", role, iteration, name, reference)
         return result
@@ -113,7 +130,17 @@ def run_investigation(
             curve, dataset, tools = data_scientist.analyze(
                 root, state["plan"].target_id, run_tool
             )
-        validate_tool_results(dataset, tools)
+        with workflow_span(run_id, "tool_results", 0, "guardrail"):
+            validate_tool_results(dataset, tools)
+        record(
+            run_id,
+            "decision",
+            "transit_screen",
+            0,
+            supported=tools.transit_search.candidate_supported,
+            source_sha256=dataset.curve_sha256,
+            result_reference="#/tools/transit_search",
+        )
         return {"curve": curve, "dataset": dataset, "tools": tools}
 
     def interpret(state: WorkflowState) -> WorkflowState:
@@ -143,6 +170,16 @@ def run_investigation(
                 "#/report/literature_evidence",
                 lambda: literature_agent.retrieve_literature(supported),
             )
+            record(
+                run_id,
+                "retrieval",
+                "literature",
+                0,
+                candidate_supported=supported,
+                candidates=[item.evidence.evidence_id for item in search.candidates],
+                leads=len(search.leads),
+                warnings=len(search.warnings),
+            )
             verified = execute(
                 "literature_agent",
                 0,
@@ -153,6 +190,16 @@ def run_investigation(
                     search, hypothesis_agent.supported_claim_ids(supported)
                 ),
             )
+            for check in verified.checks:
+                record(
+                    run_id,
+                    "guardrail",
+                    "citation",
+                    0,
+                    "blocked" if check.status == "rejected" else "completed",
+                    reference_id=check.reference_id,
+                    status=check.status,
+                )
         return {"literature": verified}
 
     def hypothesize(state: WorkflowState) -> WorkflowState:
@@ -183,9 +230,28 @@ def run_investigation(
             decision = critic.critique(
                 state["hypotheses"], state["tools"].odd_even_depth
             )
-        if decision.request and not allow_reanalysis(
+        record(
+            run_id,
+            "decision",
+            "critic",
+            iteration,
+            disposition=decision.finding.disposition,
+            hypothesis=decision.finding.hypothesis_id,
+            reason=decision.finding.issue,
+        )
+        allowed = decision.request is None or allow_reanalysis(
             decision.request, state["used_methods"]
-        ):
+        )
+        if decision.request:
+            record(
+                run_id,
+                "guardrail",
+                "iteration_budget",
+                iteration,
+                "completed" if allowed else "blocked",
+                method=decision.request.method,
+            )
+        if decision.request and not allowed:
             emit(
                 "critic",
                 "Rejected repeated or over-budget re-analysis",
@@ -219,7 +285,8 @@ def run_investigation(
 
         with workflow_span(status.investigation_id, "data_scientist", len(used)):
             tools = data_scientist.reanalyze(state["curve"], state["tools"], run_tool)
-        validate_tool_results(state["dataset"], tools)
+        with workflow_span(run_id, "tool_results", len(used), "guardrail"):
+            validate_tool_results(state["dataset"], tools)
         diagnostic = tools.odd_even_depth
         outcome = (
             "completed"
@@ -281,7 +348,8 @@ def run_investigation(
                     abstention=interpretation.abstention,
                 )
             ]
-            validate_assessment(report_data, tool_results)
+            with workflow_span(run_id, "assessment", iteration, "guardrail"):
+                validate_assessment(report_data, tool_results)
         return {"result": InvestigationResult(report=report_data, tools=tool_results)}
 
     def after_critic(state: WorkflowState) -> Literal["reanalysis", "report"]:
@@ -307,8 +375,11 @@ def run_investigation(
     graph.add_conditional_edges("critic", after_critic)
     graph.add_edge("reanalysis", "hypothesis_agent")
     graph.add_edge("report", END)
-    output = graph.compile().invoke(
-        {"used_methods": (), "additional_analysis": []},
-        config={"recursion_limit": 16},
-    )
+    with workflow_span(
+        run_id, "investigation", 0, "run", target_id=status.request.target_id
+    ):
+        output = graph.compile().invoke(
+            {"used_methods": (), "additional_analysis": []},
+            config={"recursion_limit": 16},
+        )
     return output["result"]

@@ -3,6 +3,8 @@
 This contract defines the initial benchmark for the one-target Kepler
 light-curve MVP. The first development pair is defined below. Final benchmark
 size and performance thresholds remain open.
+See the [controlled evaluation guide](evaluation/controlled.md) for the
+isolated runner, replay instructions and measured development results.
 The dataset strategy is described in
 [`Phase 0 - Project Specification/02_Dataset.md`](Phase%200%20-%20Project%20Specification/02_Dataset.md).
 
@@ -169,7 +171,8 @@ python scripts/build_kepler_benchmark.py
 The build checks the FITS digest, reuses the standard preparation code, and
 writes two directories under `evaluation/generated/kepler_dr25/`. Supply each
 run with read-only access to its own `inputs/<case_id>/` directory. It
-contains a neutral question and one normalized curve. Use the supplied curve
+contains a neutral question, one normalized curve and its public preparation
+metadata. Use the supplied curve
 as the sole flux source and disable external retrieval for this controlled
 measurement. Keep the sibling case, repository checkout, raw FITS, evaluator
 definition, and generated `evaluator/` directory outside the research
