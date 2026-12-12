@@ -147,3 +147,11 @@ this file as a duplicate task log.
   passes matched after excluding IDs, timing and dependent hashes. Baseline
   and injection produced 72 and 93 events. Methodological coverage was
   1/2 and 2/2 hypotheses respectively. This is one development target.
+- The release demo runs via Docker Compose with one read-only prepared
+  quarter for KIC-11904148, PostgreSQL 17 and a loopback Nginx proxy.
+  The dataset job exits successfully before API startup. Only the web
+  port is published. Use the native setup for additional targets.
+- scripts/check_release.mjs checks the built page, HTTP submission, ordered
+  WebSocket progress, cursor replay and saved baseline results. Recreating
+  containers retained the browser report. Fresh Python 3.12 development
+  dependencies passed all 28 tests and the pair reproduced and rescored.

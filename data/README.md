@@ -19,10 +19,11 @@ MVP.
 
 ## Retrieve one target
 
-From the repository root, with backend dependencies installed:
+From the repository root, with the [backend environment](../backend/README.md)
+installed and internet access for MAST:
 
 ```powershell
-python scripts/download_data.py 11904151
+.venv/Scripts/python scripts/download_data.py 11904151
 ```
 
 This queries MAST for public long-cadence Kepler light curves, downloads the
@@ -36,12 +37,19 @@ MB. This is a single-target sample; it does not download a mission-wide archive.
 
 ## Prepare a target's FITS products
 
-Pass one or more quarter FITS paths for the same KIC and choose the output
-path. This example prepares the validation fixture only:
+Choose one downloaded long-cadence quarter for the default search. Read
+the manifest and write both files to the target directory used by the
+native API. Inspect the available products before selecting a quarter.
 
 ```powershell
-python scripts/prepare_dataset.py data/raw/validation/mastDownload/Kepler/kplr011904151_lc_Q111111110111011101/kplr011904151-2009131105131_llc.fits `
-  --output data/processed/KIC-11904151.csv
+$root = 'data/raw/kepler'
+$manifest = Get-Content "$root/kic-11904151_manifest.json" -Raw | ConvertFrom-Json
+$manifest.products | Format-Table filename, size_bytes
+$quarter = $manifest.products | Where-Object filename -Like '*-2011177032512_llc.fits' | Select-Object -First 1
+if (-not $quarter) { throw 'Select an available quarter from the manifest.' }
+$source = Join-Path $root $quarter.local_path
+if ((Get-FileHash $source -Algorithm SHA256).Hash -ne $quarter.sha256) { throw 'Unexpected file digest.' }
+.venv/Scripts/python scripts/prepare_dataset.py $source --output data/processed/KIC-11904151/light_curve.csv
 ```
 
 The preparation step keeps rows with finite `TIME` and `PDCSAP_FLUX` and

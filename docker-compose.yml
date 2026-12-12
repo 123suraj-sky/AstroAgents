@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: astroagents
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d astroagents"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  prepare:
+    build: ./backend
+    network_mode: none
+    volumes:
+      - ./scripts/prepare_dataset.py:/prepare.py:ro
+      - ./evaluation/benchmarks/kepler_dr25/kplr011904148-2011177032512_llc.fits:/source/kplr011904148-2011177032512_llc.fits:ro
+      - demo:/demo
+    command: ["python", "/prepare.py", "/source/kplr011904148-2011177032512_llc.fits", "--output", "/demo/KIC-11904148/light_curve.csv", "--force"]
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
+    environment:
+      ASTROAGENTS_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-local_dev}@db:5432/astroagents
+      ASTROAGENTS_LIGHT_CURVE_DIR: /curves
+    volumes:
+      - demo:/curves:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ASTROAGENTS_WEB_PORT:-8080}:80"
+
+volumes:
+  postgres:
+  demo:

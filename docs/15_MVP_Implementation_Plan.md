@@ -153,9 +153,9 @@ no code change still records its decision, finding, or blocker. Keep the two
 files concise: TASKS tracks current progress; MEMORY preserves context across
 agents and sessions.
 
-## Current sequencing note
+## Reproducing the MVP
 
-Begin with Milestone 0, then Milestone 1. Do not start broad UI or multi-target
-discovery work before the one-target science path and its data contract are
-established. Exact benchmark size and composition remain open until dataset
-preparation demonstrates what is practical.
+Start with the [local demo](../README.md), then run the
+[release checks](release.md) and [controlled evaluation](evaluation/controlled.md).
+The two development cases share a single quarter and target. Independent
+holdouts and additional signal classes remain future work.

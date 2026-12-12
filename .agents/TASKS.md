@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Milestone 6 acceptance checks passed.
-- **Branch:** feature/kepler-evaluation.
-- **Completed this turn:** Verified two controlled runs and replayed both summaries. All 28 tests passed with PostgreSQL.
-- **Next action:** Publish and merge Milestone 6, then start Milestone 7 release readiness.
+- **Phase:** Milestone 7 release checks passed for the local Kepler MVP.
+- **Branch:** feature/kepler-release-readiness.
+- **Completed this turn:** Verified the Compose demo, report replay and persistence, fresh development install, 28 tests, build, lint and isolated evaluation with rescoring.
+- **Next action:** No further MVP milestones are scheduled. Keep broader validation separate from these development controls.
 
 ## Work log
 
@@ -37,6 +37,8 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-12 | Verified the research workspace with the injected and baseline cases, forced WebSocket reconnect, report reload, mobile width, and a missing target. | Publish and merge Milestone 5, then begin evaluation and observability. |
 
 | 2026-12-12 | Built isolated evaluation and structured workflow tracing. Verified matching normalized reports and traces, transit tolerances, evidence coverage and 28 tests. | Publish Milestone 6 and continue release readiness. |
+
+| 2026-12-12 | Verified release setup with a new database and Python environment, browser and HTTP/WebSocket checks, restart recovery and both benchmark cases. | See README and docs/release.md for reproduction. |
 
 ## Update protocol
 
