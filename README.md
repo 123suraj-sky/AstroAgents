@@ -1,6 +1,6 @@
 # AstroAgents
 
-AstroAgents investigates **one prepared Kepler light curve at a time**. It
+AstroAgents investigates **one Kepler light curve at a time**. It
 searches for periodic variability and transit-like dips, checks competing
 explanations, and saves a report with measurements, source references,
 uncertainties and a replayable timeline.
@@ -53,9 +53,26 @@ Defaults work without an environment file. For overrides copy
 `POSTGRES_PASSWORD` before database initialization. Changing this variable
 later does not rotate the password stored in an existing database.
 
-For another KIC, use the [native development setup](backend/README.md)
-and [MAST retrieval guide](data/README.md). The demo prepares only the
-bundled target. Submitting another ID does not trigger an archive download.
+### Investigate another target
+
+Enter a KIC number such as **11904151** (Kepler-10) or **KIC-11904151**.
+The workspace reuses prepared data first. For a new target the server
+queries NASA MAST for public Kepler long-cadence light curves. It selects
+one quarter, preferring the largest reported FITS file, to keep the transit
+search within its supported time span. Some KIC entries have no suitable
+data. An internet connection is needed for the first retrieval.
+
+Downloads up to **5 MB** start automatically. Larger files and files with
+unknown sizes require confirmation. Cancel keeps your form entries and
+starts no investigation. Set `ASTROAGENTS_CONFIRM_BYTES` in `.env` and
+rerun the launch command to change the threshold. Zero always asks.
+The threshold applies to the selected FITS file. Prepared files and
+reports take additional disk space.
+
+Watch the download and preparation steps in the timeline. The original
+FITS, normalized CSV and metadata persist in the Compose downloads volume.
+For manual quarter selection see the [native setup](backend/README.md)
+and [MAST retrieval guide](data/README.md).
 
 ## Reproduce the controlled benchmark
 

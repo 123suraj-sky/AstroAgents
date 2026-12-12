@@ -3,9 +3,18 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
 
+from app.agents.data_scientist import TargetUnavailable
 from app.database.session import InvestigationStore
-from app.schemas.research import Failure, InvestigationRequest, InvestigationStatus
+from app.schemas.research import (
+    DownloadPrompt,
+    Failure,
+    InvestigationRequest,
+    InvestigationStatus,
+)
+from app.services.datasets import plan
+from app.tools.data.light_curve import ScienceError
 from app.workflow.state import InvestigationResult
 
 router = APIRouter(prefix="/api/investigations", tags=["investigations"])
@@ -46,14 +55,39 @@ def not_found(investigation_id: UUID) -> ApiFailure:
 
 
 @router.post(
-    "", status_code=202, responses={422: {"model": Failure}, 503: {"model": Failure}}
+    "",
+    status_code=202,
+    response_model=InvestigationStatus,
+    responses={
+        404: {"model": Failure},
+        409: {"model": DownloadPrompt},
+        422: {"model": Failure},
+        503: {"model": Failure},
+    },
 )
 def start(
     body: InvestigationRequest,
     response: Response,
+    request: Request,
+    confirm_download: str | None = None,
     store: InvestigationStore = Depends(require_store),
-) -> InvestigationStatus:
-    status = store.create(body)
+) -> InvestigationStatus | JSONResponse:
+    try:
+        product = plan(request.app.state.settings, body.target_id, confirm_download)
+    except (TargetUnavailable, ScienceError) as exc:
+        missing = isinstance(exc, TargetUnavailable)
+        raise ApiFailure(
+            404 if missing else 503,
+            Failure(
+                stage="request",
+                code="target_not_found" if missing else "data_unavailable",
+                message=str(exc),
+                retryable=not missing,
+            ),
+        ) from exc
+    if isinstance(product, DownloadPrompt):
+        return JSONResponse(product.model_dump(mode="json"), status_code=409)
+    status = store.create(body, product)
     response.headers["Location"] = f"/api/investigations/{status.investigation_id}"
     return status
 

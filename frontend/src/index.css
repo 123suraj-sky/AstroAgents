@@ -38,6 +38,10 @@ textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: #ff9c9c; }
 .example { justify-self: start; }
 .form-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.download-prompt { max-width: min(30rem, 92vw); background: var(--panel); color: inherit; border: 1px solid var(--edge); border-radius: .8rem; padding: 1.5rem; }
+.download-prompt::backdrop { background: rgb(2 8 16 / 75%); }
+.download-prompt p { margin-block: .8rem; }
+.download-prompt .form-actions { gap: .7rem; flex-wrap: wrap; }
 .primary { background: var(--accent); color: #092321; border-color: var(--accent); font-weight: 750; }
 .quiet { background: transparent; color: var(--accent); }
 .error, .failure { color: #ffb7b7; }

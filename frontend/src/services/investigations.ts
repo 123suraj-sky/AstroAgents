@@ -5,6 +5,29 @@ export interface RequestFields {
   research_question: string
 }
 
+export interface DownloadPrompt {
+  code: 'confirm_download'
+  target_id: string
+  product: { filename: string; size_bytes: number | null }
+  threshold_bytes: number
+  confirmation: string
+}
+
+export async function submitInvestigation(fields: RequestFields, confirmation?: string): Promise<Run | DownloadPrompt> {
+  const query = confirmation ? '?confirm_download=' + encodeURIComponent(confirmation) : ''
+  const response = await fetch('/api/investigations' + query, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields),
+  })
+  const body = await response.json().catch(() => null)
+  if (response.status === 409 && body?.code === 'confirm_download') return body
+  if (!response.ok || !body?.investigation_id) {
+    throw new Error(body?.message ?? 'Cannot start the investigation. Try again.')
+  }
+  return body
+}
+
 interface Failure {
   code: string
   message: string

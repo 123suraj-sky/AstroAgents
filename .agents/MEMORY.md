@@ -159,3 +159,12 @@ this file as a duplicate task log.
   pytest. Pass None explicitly for the start span duration before expanding
   JSON metadata. The disabled Deploy switch is read in a step and exposed
   as a job output for the downstream conditions.
+- The workspace now accepts numeric KIC IDs or canonical IDs and retrieves
+  a single public long-cadence quarter when no prepared data exists. Prefer
+  the largest reported FITS to keep the analysis within the BLS grid limit.
+  Configurable ASTROAGENTS_CONFIRM_BYTES defaults to 5000000 per user choice.
+  Unknown or larger sizes require confirmation before queueing. The demo
+  volume stays read-only and the downloads volume persists validated data.
+- Live KIC-11904151 retrieval selected kplr011904151-2013011073258_llc.fits
+  (506880 bytes), with 4034 retained cadences. Confirmed both cancel and
+  approval on a separate Compose instance with a low threshold.

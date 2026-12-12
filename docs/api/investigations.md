@@ -16,7 +16,7 @@ docker run --name astroagents-postgres -d -p 127.0.0.1:5432:5432 -e POSTGRES_PAS
 $env:ASTROAGENTS_DATABASE_URL = 'postgresql://postgres:local_dev@127.0.0.1:5432/astroagents'
 ```
 
-Prepare a target using its DR25 long-cadence FITS file. The normal preparation
+Optionally prepare a target using its DR25 long-cadence FITS file. The normal preparation
 script writes both files required by the API. Store each target at
 `<light-curve-dir>/<KIC-ID>/light_curve.csv` with its
 `light_curve.metadata.json` sidecar. Prepare a single quarter for the default
@@ -44,12 +44,32 @@ Invoke-RestMethod -Uri "$location/result"
 
 | Endpoint | Contract |
 |---|---|
-| `POST /api/investigations` | Accepts one `target_id` in canonical KIC form and a nonempty `research_question`. Returns 202, an initial status, and a `Location` header. |
+| `POST /api/investigations` | Accepts one `target_id` in canonical KIC form and a nonempty `research_question`. Returns 202 with status and a `Location` header when accepted. See download confirmation below. |
 | `GET /api/investigations/{id}` | Returns the original request, state, stage, timestamps, last event sequence, and any failure. States are `queued`, `running`, `completed`, and `failed`. |
 | `GET /api/investigations/{id}/result` | Returns the structured `report` and typed `tools` once complete. Pending and failed runs return 409 with a typed failure. |
 | `WS /api/investigations/{id}/events?after=0` | Sends JSON events ordered by sequence. Reconnect with the last processed sequence to resume. A terminal event closes the stream normally. Unknown IDs close with 4404 and invalid future cursors close with 4400. |
 
-HTTP failures include `code`, `stage`, `message`, `retryable`, and an
+### Download confirmation
+
+The server checks prepared and cached targets before contacting MAST.
+For an uncached target, missing public long-cadence products return 404
+and archive lookup errors return 503. A product larger than
+`ASTROAGENTS_CONFIRM_BYTES` (default 5,000,000), or without a known size,
+returns 409 with `code=confirm_download`, `target_id`, `product` (filename,
+URI and nullable size_bytes), `threshold_bytes` and `confirmation`. No run
+has been queued. After explicit approval repeat the POST with the same
+body and `?confirm_download=<confirmation>`. The server checks the
+selection again. A changed product requiring approval produces a new prompt.
+To cancel, send nothing. Clients cannot supply a download URL.
+
+The accepted status carries the selected product in `download` when
+retrieval is needed. The worker rechecks the cache, then emits `download`
+and `prepare` stages. Size mismatches and invalid FITS files stop the run
+before publication to the cache. Native cache storage defaults to
+`downloads/` under the prepared root. Set `ASTROAGENTS_DOWNLOAD_DIR` to
+choose another writable path. The isolated benchmark bypasses this API.
+
+Other HTTP failures include `code`, `stage`, `message`, `retryable`, and an
 investigation ID where available. Invalid requests return 422. Unknown run IDs
 return 404. If an accepted run's target files are missing, read the terminal
 failure from status, result, or the WebSocket. Interactive API documentation is at
@@ -67,7 +87,7 @@ open the URL printed by Vite. Vite proxies HTTP and WebSocket requests under
 Vite to change the upstream. Production hosting must forward same-origin
 `/api` requests and WebSocket upgrades to FastAPI.
 
-Enter a prepared KIC target and a research question. The run URL can reopen
+Enter a KIC target and a research question. The run URL can reopen
 the investigation and replay its timeline. Completed runs have plot CSVs
 and a report. New results persist the analyzed cadence time and normalized
 flux under `tools.light_curve`, with the source SHA-256. The periodogram uses

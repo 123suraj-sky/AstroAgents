@@ -29,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await asyncio.to_thread(store.initialize)
         stopped = Event()
         worker = asyncio.create_task(
-            asyncio.to_thread(run_worker, store, settings.light_curve_dir, stopped)
+            asyncio.to_thread(run_worker, store, settings, stopped)
         )
         try:
             yield
@@ -39,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(title="AstroAgents API", version="0.1.0", lifespan=lifespan)
     application.state.store = store
+    application.state.settings = settings
     application.include_router(investigations.router)
     application.include_router(websocket.router)
 

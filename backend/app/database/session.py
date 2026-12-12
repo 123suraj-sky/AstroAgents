@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from app.schemas.events import ProgressEvent, WorkflowTrace
 from app.schemas.research import (
+    ArchiveProduct,
     Failure,
     InvestigationRequest,
     InvestigationStatus,
@@ -55,11 +56,14 @@ class InvestigationStore:
                 WHERE status->>'status' = 'queued'
             """)
 
-    def create(self, request: InvestigationRequest) -> InvestigationStatus:
+    def create(
+        self, request: InvestigationRequest, download: ArchiveProduct | None = None
+    ) -> InvestigationStatus:
         now = datetime.now(timezone.utc)
         status = InvestigationStatus(
             investigation_id=uuid4(),
             request=request,
+            download=download,
             status=Status.QUEUED,
             stage="queued",
             created_at=now,
@@ -148,6 +152,7 @@ class InvestigationStore:
         updated = InvestigationStatus(
             investigation_id=current.investigation_id,
             request=current.request,
+            download=current.download,
             created_at=current.created_at,
             updated_at=datetime.now(timezone.utc),
             last_sequence=current.last_sequence + 1,

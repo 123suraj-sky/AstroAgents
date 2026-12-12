@@ -66,7 +66,8 @@ baseline abstention and all four injected tolerances. See the
 - **Storage unavailable.** Inspect `docker compose logs db api`. For native
   development, check ASTROAGENTS_DATABASE_URL in the Uvicorn terminal.
   A response from /health alone does not verify the worker.
-- **Unknown target.** Check the server's target directory and metadata
-  sidecar. Follow the [data guide](../data/README.md) for native runs.
+- **Unknown target.** Check the KIC number and availability of public
+  long-cadence data at MAST. For manually prepared targets check the
+  [data guide](../data/README.md) and the metadata sidecar.
 - **Evaluation directory exists.** Keep prior artifacts for comparison
   and choose new paths. Never mount the evaluator directory into the API.

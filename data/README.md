@@ -17,7 +17,11 @@ MVP.
   under `../evaluation/generated/`. Supply agents with only one case's input
   directory. See the [benchmark contract](../docs/16_MVP_Benchmark_Contract.md).
 
-## Retrieve one target
+## Automatic and manual retrieval
+
+The [workspace](../README.md#investigate-another-target) selects a single
+quarter and checks its size before download. The standalone downloader
+below retrieves **all** public quarters without a confirmation dialog.
 
 From the repository root, with the [backend environment](../backend/README.md)
 installed and internet access for MAST:

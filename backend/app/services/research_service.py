@@ -1,17 +1,18 @@
 """Run the LangGraph workflow for persisted investigation jobs."""
 
 import logging
-from pathlib import Path
 from threading import Event
 
 import psycopg
 from psycopg import Connection
 
 from app.agents.data_scientist import TargetUnavailable
+from app.config.settings import Settings
 from app.database.session import InvestigationStore
 from app.guardrails.scientific_claims import ScientificValidationError
 from app.schemas.events import WorkflowTrace
 from app.schemas.research import Failure, InvestigationStatus, Stage, Status
+from app.services.datasets import resolve
 from app.tools.data.light_curve import ScienceError
 from app.workflow.graph import run_investigation
 
@@ -22,7 +23,7 @@ def _run_investigation(
     store: InvestigationStore,
     conn: Connection,
     current: InvestigationStatus,
-    root: Path,
+    settings: Settings,
 ) -> None:
     def progress(stage: Stage, message: str, trace: WorkflowTrace) -> None:
         nonlocal current
@@ -30,7 +31,12 @@ def _run_investigation(
             conn, current, Status.RUNNING, stage, message, workflow=trace
         )
 
+    def notify(stage: Stage, message: str) -> None:
+        nonlocal current
+        current = store.advance(conn, current, Status.RUNNING, stage, message)
+
     try:
+        root = resolve(settings, current.request.target_id, current.download, notify)
         result = run_investigation(current, root, progress)
     except psycopg.Error:
         raise
@@ -99,7 +105,7 @@ def _run_investigation(
         )
 
 
-def run_worker(store: InvestigationStore, root: Path, stopped: Event) -> None:
+def run_worker(store: InvestigationStore, settings: Settings, stopped: Event) -> None:
     """Use a session advisory lock to elect one worker and recover after interruption."""
     while not stopped.is_set():
         try:
@@ -112,7 +118,7 @@ def run_worker(store: InvestigationStore, root: Path, stopped: Event) -> None:
                         if current is None:
                             stopped.wait(0.2)
                         else:
-                            _run_investigation(store, conn, current, root)
+                            _run_investigation(store, conn, current, settings)
         except psycopg.Error:
             logger.exception("Investigation worker lost its database connection")
         stopped.wait(1)

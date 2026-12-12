@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Fields, ResearchReport } from '../components/ResearchReport'
 import { ScientificPlots } from '../components/ScientificPlots'
 import { useInvestigation } from '../hooks/useInvestigation'
-import { atPointer, request, title, type Run } from '../services/investigations'
+import { atPointer, submitInvestigation, title, type DownloadPrompt } from '../services/investigations'
 
 const example = 'Does this Kepler light curve show a repeating transit-like signal, and what else could explain it?'
 
@@ -10,14 +10,23 @@ function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
   const [target, setTarget] = useState('')
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
+  const [prompt, setPrompt] = useState<DownloadPrompt | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (prompt) dialog.current?.showModal()
+  }, [prompt])
   const [error, setError] = useState('')
   const [targetError, setTargetError] = useState('')
   const [questionError, setQuestionError] = useState('')
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    void start()
+  }
+
+  async function start(confirmation?: string) {
     if (busy) return
-    const targetId = target.trim().toUpperCase()
+    const targetId = target.trim().toUpperCase().replace(/^(?:KIC[- ]?)?0*([1-9][0-9]{0,8})$/, 'KIC-$1')
     const researchQuestion = question.trim()
     const validTarget = /^KIC-[1-9][0-9]{0,8}$/.test(targetId)
     setTargetError(validTarget ? '' : 'Enter one Kepler target in KIC-12345678 format.')
@@ -29,14 +38,12 @@ function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
     }
     setBusy(true)
     try {
-      const run = await request<Run>('/api/investigations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_id: targetId, research_question: researchQuestion }),
-      })
-      onStart(run.investigation_id)
+      const response = await submitInvestigation({ target_id: targetId, research_question: researchQuestion }, confirmation)
+      if ('investigation_id' in response) onStart(response.investigation_id)
+      else setPrompt(response)
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error))
+    } finally {
       setBusy(false)
     }
   }
@@ -44,23 +51,40 @@ function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
   return <main className="start">
     <div className="page-intro">
       <h1>Research workspace</h1>
-      <p>Investigate periodic signals in a prepared Kepler light curve.</p>
+      <p>Investigate periodic signals in a Kepler light curve.</p>
     </div>
     <form className="start-form" onSubmit={submit} noValidate>
       <h2>New investigation</h2>
       <label htmlFor="target-id">Kepler target</label>
-      <input id="target-id" required value={target} onChange={event => setTarget(event.target.value)}
+      <input id="target-id" required disabled={busy} value={target} onChange={event => setTarget(event.target.value)}
         placeholder="KIC-11904148" autoComplete="off" aria-invalid={!!targetError} aria-describedby="target-help target-error" />
       {targetError && <p className="error" id="target-error" role="alert">{targetError}</p>}
-      <small id="target-help">Dataset · Kepler DR25. The target must be prepared on this server.</small>
+      <small id="target-help">Enter a KIC number, such as 11904151. For new targets, we check the size and download one quarter from NASA MAST.</small>
       <label htmlFor="research-question">Research question</label>
-      <textarea id="research-question" required rows={4} maxLength={4000} value={question}
+      <textarea id="research-question" required disabled={busy} rows={4} maxLength={4000} value={question}
         onChange={event => setQuestion(event.target.value)} aria-invalid={!!questionError} aria-describedby="question-error" />
       {questionError && <p className="error" id="question-error" role="alert">{questionError}</p>}
-      <button type="button" className="quiet example" onClick={() => setQuestion(example)}>Use example question</button>
+      <button type="button" disabled={busy} className="quiet example" onClick={() => setQuestion(example)}>Use example question</button>
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="form-actions"><button className="primary" disabled={busy}>{busy ? 'Starting…' : 'Start investigation'}</button></div>
+      <div className="form-actions"><button className="primary" disabled={busy}>{busy ? 'Checking dataset…' : 'Start investigation'}</button></div>
     </form>
+    <dialog ref={dialog} className="download-prompt" aria-labelledby="download-title" onClose={() => setPrompt(null)}>
+      {prompt && <>
+        <h2 id="download-title">Download data for {prompt.target_id}?</h2>
+        <p>{prompt.product.size_bytes === null
+          ? 'NASA MAST did not report the file size. It may exceed your download limit.'
+          : <>This file is <strong>{prompt.product.size_bytes.toLocaleString()} bytes</strong> ({prompt.product.size_bytes / 1_000_000} MB), above your {prompt.threshold_bytes / 1_000_000} MB limit.</>}</p>
+        <p className="muted">The server will save this quarter from NASA MAST for future investigations.</p>
+        <code>{prompt.product.filename}</code>
+        <div className="form-actions">
+          <button onClick={() => dialog.current?.close()}>Cancel</button>
+          <button className="primary" onClick={() => {
+            dialog.current?.close()
+            void start(prompt.confirmation)
+          }}>Download and analyze</button>
+        </div>
+      </>}
+    </dialog>
   </main>
 }
 
@@ -88,7 +112,7 @@ function ActiveInvestigation({ id, onRetry }: { id: string; onRetry: () => void 
     {!run && !error && <p role="status">Loading investigation…</p>}
     {run?.failure && <section className="panel failure" role="alert">
       <h2>{title(run.failure.code)}</h2><p>{run.failure.message}</p>
-      <p>{run.failure.retryable ? 'Start a new investigation after addressing the issue.' : 'Start a new investigation with a prepared target.'}</p>
+      <p>{run.failure.retryable ? 'Start a new investigation after addressing the issue.' : 'Try a different Kepler target.'}</p>
     </section>}
     {run && <div className="workspace">
       <aside className="panel activity" aria-labelledby="activity-title">

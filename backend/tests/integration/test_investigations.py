@@ -425,3 +425,55 @@ def test_unsupported_scientific_report_is_blocked(
         assert result.status_code == 409
         assert result.json()["stage"] == "report"
         assert "Scientific validation blocked" in result.json()["message"]
+
+
+def test_archive_approval_download_and_reuse(settings, monkeypatch):
+    from app.integrations import mast
+    from app.schemas.research import ArchiveProduct
+
+    cache = settings.light_curve_dir / "cache"
+    settings = replace(settings, download_dir=cache, confirmation_bytes=1)
+    source = (
+        ROOT / "evaluation/benchmarks/kepler_dr25/kplr011904148-2011177032512_llc.fits"
+    )
+    product = ArchiveProduct(
+        filename=source.name,
+        uri="mast:KEPLER/url/" + source.name,
+        size_bytes=source.stat().st_size,
+    )
+    monkeypatch.setattr(mast, "select_product", lambda _: product)
+    downloads = []
+
+    def transfer(selected, path):
+        downloads.append(selected)
+        path.write_bytes(source.read_bytes())
+
+    monkeypatch.setattr(mast, "download", transfer)
+    with TestClient(create_app(settings)) as client:
+        for query in ("", "?confirm_download=wrong"):
+            prompt = client.post(API + query, json=REQUEST)
+            assert prompt.status_code == 409
+            assert prompt.json()["product"]["size_bytes"] == 506880
+            assert not downloads and not cache.exists()
+        accepted = client.post(
+            API,
+            params={"confirm_download": prompt.json()["confirmation"]},
+            json=REQUEST,
+        )
+        assert accepted.status_code == 202
+        location = accepted.headers["Location"]
+        with client.websocket_connect(location + "/events") as socket:
+            events = _drain(socket)
+        assert [event["stage"] for event in events[2:4]] == ["download", "prepare"]
+        assert events[-1]["status"] == "completed"
+        assert (
+            client.get(location + "/result").json()["report"]["dataset"]["cadences"]
+            == 4309
+        )
+        monkeypatch.setattr(
+            mast, "select_product", lambda _: pytest.fail("Unexpected network lookup")
+        )
+        again = client.post(API, json=REQUEST)
+        with client.websocket_connect(again.headers["Location"] + "/events") as socket:
+            assert _drain(socket)[-1]["status"] == "completed"
+        assert downloads == [product]

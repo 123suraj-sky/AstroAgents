@@ -20,6 +20,20 @@ class InvestigationRequest(BaseModel):
         return value.strip().upper() if isinstance(value, str) else value
 
 
+class ArchiveProduct(BaseModel):
+    filename: str = Field(pattern=r"^kplr[0-9]{9}-[0-9]{13}_llc\.fits$")
+    uri: str
+    size_bytes: int | None = Field(gt=0)
+
+
+class DownloadPrompt(BaseModel):
+    code: Literal["confirm_download"] = "confirm_download"
+    target_id: str
+    product: ArchiveProduct
+    threshold_bytes: int
+    confirmation: str
+
+
 class Status(str, Enum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -29,6 +43,8 @@ class Status(str, Enum):
 
 Stage = Literal[
     "queued",
+    "download",
+    "prepare",
     "load_data",
     "research_manager",
     "periodogram",
@@ -64,6 +80,7 @@ class Failure(BaseModel):
 class InvestigationStatus(BaseModel):
     investigation_id: UUID
     request: InvestigationRequest
+    download: ArchiveProduct | None = None
     status: Status
     stage: Stage
     created_at: datetime

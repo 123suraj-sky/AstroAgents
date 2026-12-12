@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Post-release CI correction.
-- **Branch:** fix/workflow-span-typing.
-- **Completed this turn:** Reproduced and fixed the trace duration type error. Corrected the disabled deployment gate. Ruff, mypy and 28 local tests passed.
-- **Next action:** Verify the hosted Test and Build workflows on master.
+- **Phase:** Automatic Kepler target retrieval verified.
+- **Branch:** feature/kepler-target-retrieval.
+- **Completed this turn:** Implemented MAST lookup, size confirmation, preparation, persistent cache and live analysis. Verified browser cancellation and approval, automatic Kepler-10 analysis, 38 tests, lint, build and mypy.
+- **Next action:** Monitor hosted checks after publication. Multi-quarter analysis remains outside this workflow.
 
 ## Work log
 
@@ -41,6 +41,8 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-12 | Verified release setup with a new database and Python environment, browser and HTTP/WebSocket checks, restart recovery and both benchmark cases. | See README and docs/release.md for reproduction. |
 
 | 2026-12-12 | Fixed mypy failure at tracing.py:67, added static checks to release instructions and moved the deployment switch into a step. | Check hosted workflows after merge. |
+
+| 2026-12-12 | Verified the previous CI fix on GitHub and delivered automatic single-quarter retrieval with a 5 MB threshold. Tested live MAST and the Compose workspace. | Keep independent benchmark runs offline. |
 
 ## Update protocol
 

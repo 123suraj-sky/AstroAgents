@@ -49,7 +49,7 @@ class TargetUnavailable(Exception):
     pass
 
 
-def _load_dataset(root: Path, target_id: str) -> tuple[LightCurve, Dataset]:
+def load_dataset(root: Path, target_id: str) -> tuple[LightCurve, Dataset]:
     target_dir = root / target_id
     if not target_dir.exists():
         raise TargetUnavailable(
@@ -98,7 +98,7 @@ def analyze(
         "load_light_curve",
         "load_data",
         "#/report/dataset",
-        lambda: _load_dataset(root, target_id),
+        lambda: load_dataset(root, target_id),
     )
     periodogram = execute(
         "calculate_periodogram",
