@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Fields, ResearchReport } from '../components/ResearchReport'
 import { ScientificPlots } from '../components/ScientificPlots'
+import { TargetBrowser } from '../components/TargetBrowser'
 import { useInvestigation } from '../hooks/useInvestigation'
 import { atPointer, submitInvestigation, title, type DownloadPrompt } from '../services/investigations'
 
@@ -8,6 +9,7 @@ const example = 'Does this Kepler light curve show a repeating transit-like sign
 
 function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
   const [target, setTarget] = useState('')
+  const [browsing, setBrowsing] = useState(false)
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
   const [prompt, setPrompt] = useState<DownloadPrompt | null>(null)
@@ -56,8 +58,11 @@ function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
     <form className="start-form" onSubmit={submit} noValidate>
       <h2>New investigation</h2>
       <label htmlFor="target-id">Kepler target</label>
-      <input id="target-id" required disabled={busy} value={target} onChange={event => setTarget(event.target.value)}
-        placeholder="KIC-11904148" autoComplete="off" aria-invalid={!!targetError} aria-describedby="target-help target-error" />
+      <div className="target-entry">
+        <input id="target-id" required disabled={busy} value={target} onChange={event => setTarget(event.target.value)}
+          placeholder="KIC-11904148" autoComplete="off" aria-invalid={!!targetError} aria-describedby="target-help target-error" />
+        <button type="button" disabled={busy} aria-haspopup="dialog" onClick={() => setBrowsing(true)}>Browse targets</button>
+      </div>
       {targetError && <p className="error" id="target-error" role="alert">{targetError}</p>}
       <small id="target-help">Enter a KIC number, such as 11904151. For new targets, we check the size and download one quarter from NASA MAST.</small>
       <label htmlFor="research-question">Research question</label>
@@ -68,6 +73,12 @@ function StartInvestigation({ onStart }: { onStart: (id: string) => void }) {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="form-actions"><button className="primary" disabled={busy}>{busy ? 'Checking dataset…' : 'Start investigation'}</button></div>
     </form>
+    {browsing && <TargetBrowser onClose={() => setBrowsing(false)} onSelect={id => {
+      setTarget(id)
+      setTargetError('')
+      setError('')
+      setBrowsing(false)
+    }} />}
     <dialog ref={dialog} className="download-prompt" aria-labelledby="download-title" onClose={() => setPrompt(null)}>
       {prompt && <>
         <h2 id="download-title">Download data for {prompt.target_id}?</h2>

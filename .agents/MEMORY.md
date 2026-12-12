@@ -168,3 +168,7 @@ this file as a duplicate task log.
 - Live KIC-11904151 retrieval selected kplr011904151-2013011073258_llc.fits
   (506880 bytes), with 4034 retained cadences. Confirmed both cancel and
   approval on a separate Compose instance with a low threshold.
+- GET /api/targets uses Mast.Caom.Filtered to request only public Kepler
+  long-cadence target names. The live CSV had 207656 unique IDs and was
+  2907495 bytes. The saved index is in the downloads volume. Refresh
+  failures keep the previous list. Choosing a row only fills the form.

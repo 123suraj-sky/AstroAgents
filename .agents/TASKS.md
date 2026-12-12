@@ -11,10 +11,10 @@ Deliver the AstroAgents MVP defined in
 
 ## Current status
 
-- **Phase:** Automatic Kepler target retrieval verified.
-- **Branch:** feature/kepler-target-retrieval.
-- **Completed this turn:** Implemented MAST lookup, size confirmation, preparation, persistent cache and live analysis. Verified browser cancellation and approval, automatic Kepler-10 analysis, 38 tests, lint, build and mypy.
-- **Next action:** Monitor hosted checks after publication. Multi-quarter analysis remains outside this workflow.
+- **Phase:** Kepler archive browser verified.
+- **Branch:** feature/kepler-target-browser.
+- **Completed this turn:** Cached 207,656 public long-cadence target IDs from MAST. Verified search, pagination, local availability and selection, 44 tests, lint, mypy and frontend build.
+- **Next action:** Verify hosted workflows after publication.
 
 ## Work log
 
@@ -43,6 +43,8 @@ Deliver the AstroAgents MVP defined in
 | 2026-12-12 | Fixed mypy failure at tracing.py:67, added static checks to release instructions and moved the deployment switch into a step. | Check hosted workflows after merge. |
 
 | 2026-12-12 | Verified the previous CI fix on GitHub and delivered automatic single-quarter retrieval with a 5 MB threshold. Tested live MAST and the Compose workspace. | Keep independent benchmark runs offline. |
+
+| 2026-12-12 | Added the on-demand MAST catalog browser. Verified live metadata and selection without FITS download. | Use Refresh list to update the saved index. |
 
 ## Update protocol
 

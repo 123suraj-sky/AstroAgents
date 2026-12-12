@@ -49,6 +49,23 @@ Invoke-RestMethod -Uri "$location/result"
 | `GET /api/investigations/{id}/result` | Returns the structured `report` and typed `tools` once complete. Pending and failed runs return 409 with a typed failure. |
 | `WS /api/investigations/{id}/events?after=0` | Sends JSON events ordered by sequence. Reconnect with the last processed sequence to resume. A terminal event closes the stream normally. Unknown IDs close with 4404 and invalid future cursors close with 4400. |
 
+### Browse targets
+
+`GET /api/targets` reads the public Kepler long-cadence observation
+index from [MAST](https://mast.stsci.edu/api/v0/pyex.html). The server
+requests only target names, deduplicates KIC numbers, sorts them numerically
+and saves the snapshot in the downloads directory. The first request
+starts a background fetch. Poll the same URL while `updating` is true.
+Use `refresh=true` once to replace the snapshot. An unsuccessful refresh
+returns a warning and keeps the last usable list.
+
+Use `prefix=11904` to match leading digits, `local=true` to restrict
+results to prepared targets, and `page=2` for the next ten entries.
+The response includes `total`, `matched`, `page`, `page_size`, `fetched_at`,
+`updating`, `warning`, and `items` containing `target_id` and `prepared`.
+Listing never retrieves FITS files. The investigation submission still
+checks product availability and the selected file size.
+
 ### Download confirmation
 
 The server checks prepared and cached targets before contacting MAST.

@@ -55,6 +55,13 @@ later does not rotate the password stored in an existing database.
 
 ### Investigate another target
 
+Click **Browse targets** beside the Kepler target field to list public
+long-cadence targets from NASA MAST. The first lookup fetches only IDs
+and can take a few minutes. You can close the dialog while it loads.
+Search with the first digits of a KIC number, page through the results,
+or check **Ready locally only**. Select a row to fill the form without
+starting a download. **Refresh list** updates the saved index.
+
 Enter a KIC number such as **11904151** (Kepler-10) or **KIC-11904151**.
 The workspace reuses prepared data first. For a new target the server
 queries NASA MAST for public Kepler long-cadence light curves. It selects

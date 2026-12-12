@@ -10,11 +10,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api import websocket
-from app.api.routes import investigations
+from app.api.routes import investigations, targets
 from app.config.settings import Settings
 from app.database.session import InvestigationStore
 from app.schemas.research import Failure
 from app.services.research_service import run_worker
+from app.services.targets import TargetIndex
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -40,6 +41,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(title="AstroAgents API", version="0.1.0", lifespan=lifespan)
     application.state.store = store
     application.state.settings = settings
+    application.state.targets = TargetIndex(settings)
+    application.include_router(targets.router)
     application.include_router(investigations.router)
     application.include_router(websocket.router)
 
